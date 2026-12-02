@@ -1,0 +1,26 @@
+{
+  "status": "passed",
+  "sampled": 3584,
+  "unique_parents": 3576,
+  "scored": 3576,
+  "failed": 0,
+  "new_scaffolds": 3260,
+  "shortlist_ids": [
+    "CHEMBL2133406",
+    "CHEMBL1881668",
+    "CHEMBL1624357",
+    "CHEMBL5027355",
+    "CHEMBL3900974",
+    "CHEMBL9298",
+    "CHEMBL479545",
+    "CHEMBL3099565",
+    "CHEMBL4787335",
+    "CHEMBL5073476",
+    "CHEMBL4572292",
+    "CHEMBL4177512"
+  ],
+  "primary_id_overlap": 0,
+  "known_structure_overlap": 0,
+  "docked": 0,
+  "summary_sha256": "451a8d5e57387f9f2715d6793aa13e3d06cf6e6ed0c689b49732b81867b4baaa"
+}

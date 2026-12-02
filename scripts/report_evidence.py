@@ -20,6 +20,33 @@ def stored(path):
     return json.loads(path.read_text(encoding="utf-8-sig"))
 
 
+def expansion():
+    folder = E / "expansion"
+    if not (folder / "summary.json").exists():
+        return None
+    stats = stored(folder / "summary.json")
+    receipt = stored(folder / "verification.json")
+    require(receipt["status"] == "passed" and
+            receipt["summary_sha256"] == hashlib.sha256((folder/"summary.json").read_bytes()).hexdigest(),
+            "Expansion verification receipt")
+    for path, digest in stats["outputs_sha256"].items():
+        require(hashlib.sha256((folder/path).read_bytes()).hexdigest()==digest, f"Expansion data: {path}")
+    stats = {k:stats[k] for k in ["sampled_ids","valid_parents","cohort_scaffolds","new_scaffolds_vs_primary",
+             "union_scaffolds","with_predictions","ro5_and_logS_pass","similarity_at_least_0_30_and_property_pass"]}
+    proposed = by_id(folder / "proposed_batch.csv")
+    result = {"prescreen":stats,"proposed":len(proposed),"primary_finalists_unchanged":True}
+    scorefile = folder / "docking/scores.csv"
+    scores = by_id(scorefile) if scorefile.exists() else {}
+    require(scores.keys() <= proposed.keys(), "Supplemental docking ID mismatch")
+    for cid,r in scores.items():
+        require(r["engine"].upper()=="GNINA" and r["status"] in {"success","failed","failure"}, f"Supplemental row: {cid}")
+        if r["status"]=="success":
+            require(hashlib.sha256(Path(r["pose_sdf"]).read_bytes()).hexdigest()==r["pose_sha256"],f"Supplemental pose: {cid}")
+    result.update(docking_complete=scores.keys()==proposed.keys(),returned=len(scores),
+                  successful=sum(r["status"]=="success" for r in scores.values()))
+    return result
+
+
 def verify():
     comparison = rows(E / "target_review/comparison.csv")
     require({r["target_id"] for r in comparison} == {"CHEMBL4235", "CHEMBL1827"} and len(comparison)==2,
@@ -104,7 +131,7 @@ def verify():
             "model_uncertainty":rows(E / "activity/test_uncertainty.csv"),
             "solubility_admet":stored(E / "properties/endpoints.json"),
             "curation":stored(E / "data/activity_counts.json"),
-            "figures":index}
+            "figures":index,"supplementary_chEMBL_cohort":expansion()}
 
 
 if __name__ == "__main__":

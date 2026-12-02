@@ -1,0 +1,11 @@
+{
+  "file": "chembl_37_chemreps.txt.gz",
+  "source": "https://ftp.ebi.ac.uk/pub/databases/chembl/ChEMBLdb/releases/chembl_37/chembl_37_chemreps.txt.gz",
+  "checksum_source": "https://ftp.ebi.ac.uk/pub/databases/chembl/ChEMBLdb/releases/chembl_37/checksums.txt",
+  "official_sha256": "ea6181ce8dc7af41974e35b92e1febb0c9dcbe2c62f7ccc4a5d983ac19f696e7",
+  "release_rows": 2897819,
+  "hash_order": "SHA256(UTF8('w13:' + chembl_id)) ascending",
+  "n_sample": 512,
+  "n_id_and_order_match": 512,
+  "n_exact_id_smiles_match": 512
+}
