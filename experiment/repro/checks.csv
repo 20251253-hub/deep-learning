@@ -1,0 +1,9 @@
+﻿check,status,evidence,note
+Primary QSPR / ADMET and pilot replay,PASS,repro/fresh_clone_pre_docking.json,512 predictions and 12 pilot IDs byte-identical
+Extension screening replay,PASS,repro/expansion_replay.json,"3,576 predictions; eight generated files byte-identical"
+GNINA docking primary,PASS,docking/verification.json,11 verified poses / 12 candidate IDs; one documented failure
+GNINA docking extension,PASS,expansion/docking/verification.json,12 verified poses / 12 candidate IDs
+Fresh clone evidence and missing-file test,PASS,repro/fresh_clone_report_evidence.json,ef562aed30331ddca13ef93039791f0899c6ac59
+Solar Pro 4 document generation,PENDING,../skill/screening-report/SKILL.md,Solar Pro 4 authentication is required for an authored report
+Independent Solar Pro 4 regeneration,PENDING,../scripts/solar_report.py,Requires Solar Pro 4 access
+GitHub upload,PENDING,../README.md,Remote repository and publishing authorization pending

@@ -1,0 +1,31 @@
+{
+  "tested_commit": "ef562aed30331ddca13ef93039791f0899c6ac59",
+  "utc": "2026-12-02T18:01:39.387933+00:00",
+  "test": "offline clean-clone preflight and missing-input check",
+  "evidence_sha256": "d06c9900c339b57d0839f62c26f463370a43a89b7765552c6c6a37e64ecbe652",
+  "ids": [
+    "CHEMBL4909099",
+    "CHEMBL1326069",
+    "CHEMBL3471843"
+  ],
+  "counts": {
+    "Sample": 512,
+    "Library": 512,
+    "Ro5": 454,
+    "Solubility and Ro5": 126,
+    "Docking pilot": 12,
+    "Successful GNINA": 11,
+    "Pose criteria": 10,
+    "Finalists": 3
+  },
+  "figure_sha256": {
+    "experiment/figures/properties.png": "c63f1f5a9a3cd2bb73bbc9c95814244c8277a669e614b39fca8ffcc581f7269e",
+    "experiment/figures/activity_validation.png": "5f3c1fd51173cbd099ccb731218cf19b770ba66bf5a0e8652fc0761712129b9d",
+    "experiment/figures/scaffold_coverage.png": "a67505492172e388ff9cd1d971880271b23a0a4b9efbab7d84dd0c9307a45e0b",
+    "experiment/docking/redock_overlay.png": "079be43b058df650702fceedede43cd6f8ca00b29896877ac121f3785a8924d2",
+    "experiment/figures/selection_counts.png": "36326369081e00596a0c7d04ccb45e4702400c092e9f52bd9921690ca62a3c80",
+    "experiment/figures/finalist_structures.png": "f416092434188383699e66a369dc52974359251731f702c7ac6df7086b31a7ab",
+    "experiment/figures/activity_docking.png": "a9efcb7551458fe00f488cac433505af6fe50ce597cbc37e692e963696d0cab2"
+  },
+  "negative_check": "missing finalists.csv rejected"
+}
