@@ -10,6 +10,8 @@
 
 Upstage API를 사용하는 환경에서는 `python scripts/solar_report.py`가 전송 없이 입력을 점검한다. 인증·과금이 준비된 경우 `--generate`로 스킬과 검산 결과를 Solar Pro 4에 한 번 보내 원문 JSON과 모델 응답 영수증을 얻는다. 이후 `python scripts/render_report.py --root . --input report/solar_report.json --output report/final.docx --verify-pages`로 Word 문서를 만든다.
 
+제출 문서가 이미 들어 있는 새 clone에서는 `python scripts/solar_report.py --generate --output-dir .work/solar-replay`로 독립 응답을 저장하고, 렌더러의 입력·출력 경로도 해당 폴더로 지정한다. 계산 근거만 먼저 시험할 때는 `python scripts/replay_check.py`가 오프라인으로 새 clone 비교와 필수 파일 누락 검사를 수행한다.
+
 ## 계산 재현
 
 계산은 저장소 루트에서 수행한다. 활성 학습 환경과 ADMET 환경의 의존성은 각각 `scripts/activity_requirements.txt`, `scripts/properties_requirements.txt`에 고정했다. Python 3.11 가상환경을 분리해 사용한다. 아래 명령은 해당 환경의 Python을 가리킨다.

@@ -1,0 +1,21 @@
+cohort,source_under_experiment,denominator,scenario,hypothetical_exclude_if,n_flagged,n_remaining
+primary_property_eligible,properties/decisions.csv,126,reference,No additional flag restriction,0,126
+primary_property_eligible,properties/decisions.csv,126,hERG,hERG >= 0.5,44,82
+primary_property_eligible,properties/decisions.csv,126,low_HIA,HIA_Hou < 0.5,5,121
+primary_property_eligible,properties/decisions.csv,126,either_flag,hERG >= 0.5 OR HIA_Hou < 0.5,49,77
+primary_property_eligible,properties/decisions.csv,126,both_flags,hERG >= 0.5 AND HIA_Hou < 0.5,0,126
+primary_pilot,selection/pilot.csv,12,reference,No additional flag restriction,0,12
+primary_pilot,selection/pilot.csv,12,hERG,hERG >= 0.5,4,8
+primary_pilot,selection/pilot.csv,12,low_HIA,HIA_Hou < 0.5,0,12
+primary_pilot,selection/pilot.csv,12,either_flag,hERG >= 0.5 OR HIA_Hou < 0.5,4,8
+primary_pilot,selection/pilot.csv,12,both_flags,hERG >= 0.5 AND HIA_Hou < 0.5,0,12
+expansion_property_eligible,expansion/predictions.csv,925,reference,No additional flag restriction,0,925
+expansion_property_eligible,expansion/predictions.csv,925,hERG,hERG >= 0.5,326,599
+expansion_property_eligible,expansion/predictions.csv,925,low_HIA,HIA_Hou < 0.5,27,898
+expansion_property_eligible,expansion/predictions.csv,925,either_flag,hERG >= 0.5 OR HIA_Hou < 0.5,352,573
+expansion_property_eligible,expansion/predictions.csv,925,both_flags,hERG >= 0.5 AND HIA_Hou < 0.5,1,924
+expansion_proposed_batch,expansion/proposed_batch.csv,12,reference,No additional flag restriction,0,12
+expansion_proposed_batch,expansion/proposed_batch.csv,12,hERG,hERG >= 0.5,5,7
+expansion_proposed_batch,expansion/proposed_batch.csv,12,low_HIA,HIA_Hou < 0.5,0,12
+expansion_proposed_batch,expansion/proposed_batch.csv,12,either_flag,hERG >= 0.5 OR HIA_Hou < 0.5,5,7
+expansion_proposed_batch,expansion/proposed_batch.csv,12,both_flags,hERG >= 0.5 AND HIA_Hou < 0.5,0,12

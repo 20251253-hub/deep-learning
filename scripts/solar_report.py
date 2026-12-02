@@ -42,8 +42,13 @@ def inputs():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--generate", action="store_true", help="Send one authenticated API request")
+    parser.add_argument("--output-dir", type=Path, default=Path("report"),
+                        help="Use a separate empty output directory for an independent replay")
     args = parser.parse_args()
-    messages = inputs()
+    try:
+        messages = inputs()
+    except (OSError, ValueError, KeyError) as error:
+        sys.exit(f"Report preflight: {error}")
     request_body = encode({"model":MODEL, "messages":messages, "temperature":0,
                            "max_tokens":7000, "response_format":{"type":"json_object"}})
     in_hash = hashlib.sha256(request_body).hexdigest()
@@ -53,9 +58,9 @@ def main():
     key = os.environ.get("UPSTAGE_API_KEY")
     if not key:
         sys.exit("UPSTAGE_API_KEY is not configured in this process.")
-    out = Path("report")
+    out = args.output_dir
     if (out / "solar_report.json").exists():
-        sys.exit("This run already has Solar output. Use a fresh clone for the independent replay.")
+        sys.exit("Solar output already exists here. Choose a separate --output-dir for this run.")
     req = Request(API, data=request_body, headers={"Authorization":"Bearer "+key,
                   "Content-Type":"application/json", "User-Agent":"W13-IIH-screening"})
     with urlopen(req, timeout=240) as response:
@@ -70,7 +75,7 @@ def main():
     doc = json.loads(content)
     if not (isinstance(doc.get("title"),str) and isinstance(doc.get("summary"),str) and doc.get("sections")):
         raise ValueError("Report does not have the renderer's required fields")
-    out.mkdir(exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
     output = out / "solar_report.json"
     with output.open("xb") as f:
         f.write(content.encode("utf-8"))

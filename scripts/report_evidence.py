@@ -78,7 +78,9 @@ def verify():
     require(len(redock)==1 and redock[0]["engine"].upper()=="GNINA" and yes(redock[0]["pass"]) and
             0 <= float(redock[0]["top1_symmetry_rmsd_A"]) <= 2, "GNINA redock gate")
     scores = by_id(E / "docking/scores.csv")
-    require(scores.keys() == pilot.keys(), "Docking ID mismatch")
+    require(scores.keys() == pilot.keys(),
+            f"experiment/docking/scores.csv: {len(scores.keys() & pilot.keys())}/{len(pilot)} pilot IDs, "
+            f"{len(scores.keys() - pilot.keys())} unexpected IDs")
     eligible = []
     for cid, record in scores.items():
         require(record["engine"].upper()=="GNINA" and record["status"] in {"success","failed","failure"},
@@ -129,6 +131,7 @@ def verify():
             "train_similarity_library_median":median(float(r["train_max_tanimoto"]) for r in predictions.values()),
             "gnina_redock":redock, "docking_status":dict(Counter(r["status"] for r in scores.values())),
             "model_uncertainty":rows(E / "activity/test_uncertainty.csv"),
+            "admet_sensitivity":rows(E / "properties/admet_sensitivity.csv"),
             "solubility_admet":stored(E / "properties/endpoints.json"),
             "curation":stored(E / "data/activity_counts.json"),
             "figures":index,"supplementary_chEMBL_cohort":expansion()}
