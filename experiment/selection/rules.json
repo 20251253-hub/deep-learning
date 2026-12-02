@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "purpose": "Preregistered before viewing the model predictions and candidate docking results",
+  "sample": "ChEMBL 37 fixed hash sample; unique standardized parent; remove known target measurements",
+  "eligibility": "property_pass and finite model outputs; if activity evaluation fails its gate, ignore activity scores for prioritization",
+  "pilot": {"per_scaffold": 1, "priority_slots": 8, "exploration_slots": 4, "exploration_order": "sha256('IIH-pilot-v1:' + id) ascending", "priority_order": ["pred_pIC50 descending if validated", "id ascending"]},
+  "docking_gate": "GNINA top-ranked 2ILT/NN1 self-redock symmetry-corrected heavy-atom RMSD <=2.0 angstrom in receptor frame; Vina-only results are diagnostic",
+  "candidate_pose": "GNINA first-ranked pose for all candidates; require finite affinity <0 kcal/mol and CNN pose score >=0.5 as operational thresholds",
+  "final_ranking": ["validated activity prediction descending, if available", "CNN pose score descending", "docking affinity ascending", "id ascending"],
+  "final_selection": "at most 3 distinct scaffolds; report exact count including zero. A missing required calculation is a failure, never impute a score.",
+  "admet": "display absorption and hERG probabilities with definitions; no clinical safety claim and no probability-based cutoffs",
+  "domain": "flag maximum training Morgan Tanimoto <0.30. Flag applies to interpretation; no hard cut.",
+  "report": "Only Solar Pro 4 writes final prose; publish numerical evidence and limitations."
+}

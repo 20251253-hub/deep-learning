@@ -1,0 +1,5 @@
+*.py text eol=lf
+*.md text eol=lf
+experiment/** -text
+*.docx binary
+*.pdf binary

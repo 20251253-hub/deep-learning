@@ -1,0 +1,23 @@
+# IIH 관련 11β-HSD1 억제 후보 가상 스크리닝
+
+사람 11β-HSD1 효소의 억제 활성, 용해도, ADMET, 결합 자세를 바탕으로 후속 실험 후보를 고르는 딥러닝 기말 프로젝트다. 질병 후보 비교 원자료는 `experiment/target_review/`, 파이썬 코드는 `scripts/`, 보고서 생성 지침은 `skill/screening-report/SKILL.md`에 있다.
+
+## 보고서 재현
+
+저장소 루트에서 Python으로 `python scripts/report_evidence.py`를 실행하면 저장된 계산 결과를 오프라인으로 검산한다. 출력의 후보 ID·단계별 수·모델 성능·그림 근거를 사용한다. 오류가 나면 표시된 원자료를 먼저 확인한다.
+
+수업 환경의 OpenCode에서 Solar Pro 4를 선택하고, 새 세션에 “skill/screening-report/SKILL.md를 읽고 검산한 뒤 report/final.docx를 생성해 줘”라고 입력한다. DOCX 렌더링에는 `scripts/report_requirements.txt`가 필요하다. Windows에서 Word가 있으면 렌더링 명령에 `--verify-pages`를 붙여 실제 페이지 수를 검사할 수 있다. 다른 빈 폴더에 같은 제출 커밋을 clone하고 새 Solar 세션에서 반복한다.
+
+## 계산 재현
+
+계산은 저장소 루트에서 수행한다. 활성 학습 환경과 ADMET 환경의 의존성은 각각 `scripts/activity_requirements.txt`, `scripts/properties_requirements.txt`에 고정했다. Python 3.11 가상환경을 분리해 사용한다. 아래 명령은 해당 환경의 Python을 가리킨다.
+
+| 작업 | 명령 또는 근거 파일 |
+|---|---|
+| 측정값 정제, 골격 분할, 활성 모델 학습 | `python scripts/activity_data.py curate` → `python scripts/activity_model.py train` |
+| 후보 표준화, 알려진 표적 화합물 제외 | `python scripts/library_prepare.py --known experiment/data/activity_known_structures.csv` |
+| 후보 예측과 모델 검산 | `python scripts/activity_model.py predict` → `python scripts/activity_verify.py`. 용해도·ADMET은 `python scripts/properties_predict.py` |
+| 도킹 목록 | `python scripts/selection.py pilot`. 선택 규칙은 `experiment/selection/rules.json`, 계산 환경과 포켓은 `experiment/docking/` |
+| 최종 판정과 도판 | `python scripts/selection.py final` → `python scripts/figures.py` → `python scripts/report_evidence.py` |
+
+훈련 원자료는 `experiment/data/activity_source/`에, 기준 구조와 리간드 출처는 `experiment/docking/inputs/`에 보존한다. W13 자료에서 추출한 ChEMBL 37 표본의 ID와 원본 SMILES, 표본 선택 규칙과 해시는 `experiment/data/library_sample.csv`, `experiment/data/library_source.json`에 있다. 공개 데이터 출처는 [ChEMBL 37](https://ftp.ebi.ac.uk/pub/databases/chembl/ChEMBLdb/releases/chembl_37/)과 [PDB 2ILT](https://www.rcsb.org/structure/2ILT)다.
