@@ -8,6 +8,8 @@
 
 수업 환경의 OpenCode에서 Solar Pro 4를 선택하고, 새 세션에 “skill/screening-report/SKILL.md를 읽고 검산한 뒤 report/final.docx를 생성해 줘”라고 입력한다. DOCX 렌더링에는 `scripts/report_requirements.txt`가 필요하다. Windows에서 Word가 있으면 렌더링 명령에 `--verify-pages`를 붙여 실제 페이지 수를 검사할 수 있다. 다른 빈 폴더에 같은 제출 커밋을 clone하고 새 Solar 세션에서 반복한다.
 
+Upstage API를 사용하는 환경에서는 `python scripts/solar_report.py`가 전송 없이 입력을 점검한다. 인증·과금이 준비된 경우 `--generate`로 스킬과 검산 결과를 Solar Pro 4에 한 번 보내 원문 JSON과 모델 응답 영수증을 얻는다. 이후 `python scripts/render_report.py --root . --input report/solar_report.json --output report/final.docx --verify-pages`로 Word 문서를 만든다.
+
 ## 계산 재현
 
 계산은 저장소 루트에서 수행한다. 활성 학습 환경과 ADMET 환경의 의존성은 각각 `scripts/activity_requirements.txt`, `scripts/properties_requirements.txt`에 고정했다. Python 3.11 가상환경을 분리해 사용한다. 아래 명령은 해당 환경의 Python을 가리킨다.

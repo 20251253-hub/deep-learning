@@ -6,6 +6,7 @@ import math
 import sys
 from collections import Counter
 from pathlib import Path
+from statistics import median
 
 from selection import E, OUT, by_id, choose_pilot, join_predictions, rows, yes
 
@@ -60,6 +61,8 @@ def verify():
         aff, cnn = float(record["affinity"]), float(record["cnn_pose_score"])
         require(math.isfinite(aff) and 0 <= cnn <= 1 and Path(record["pose_sdf"]).is_file(),
                 f"Pose file or score: {cid}")
+        require(hashlib.sha256(Path(record["pose_sdf"]).read_bytes()).hexdigest() == record["pose_sha256"],
+                f"Candidate pose checksum: {cid}")
         if aff < 0 and cnn >= .5:
             eligible.append(cid)
     eligible.sort(key=lambda cid: (-float(predictions[cid]["pred_pIC50"]) if validated else 0,
@@ -80,12 +83,22 @@ def verify():
     require([(r["stage"],int(r["n"])) for r in saved] == list(count.items()), "Stage count mismatch")
     index = stored(E / "figures/index.json")
     require(bool(index), "Empty figure index")
+    expected_figures = {"activity_validation.png", "properties.png", "selection_counts.png"}
+    if final:
+        expected_figures.add("finalist_structures.png")
+    if any(r["status"] == "success" for r in scores.values()):
+        expected_figures.add("activity_docking.png")
+    require(expected_figures.issubset({Path(entry["file"]).name for entry in index}), "Missing final figure")
     for entry in index:
         for path, digest in {**entry["source_sha256"],entry["file"]:entry["figure_sha256"]}.items():
             require(hashlib.sha256(Path(path).read_bytes()).hexdigest() == digest, f"Figure source or image: {path}")
+    test = rows(E / "activity/test_predictions.csv")
     return {"target_comparison":comparison, "counts":count, "finalists":final,
             "model_metrics":rows(E/"activity/metrics.csv"), "domain_low":activity["low_similarity_count"],
             "domain_pilot_low":sum(yes(r["low_similarity_flag"]) for r in pilot.values()),
+            "domain_test_low":sum(yes(r["low_similarity_flag"]) for r in test),
+            "train_similarity_test_median":median(float(r["train_max_tanimoto"]) for r in test),
+            "train_similarity_library_median":median(float(r["train_max_tanimoto"]) for r in predictions.values()),
             "gnina_redock":redock, "docking_status":dict(Counter(r["status"] for r in scores.values())),
             "model_uncertainty":rows(E / "activity/test_uncertainty.csv"),
             "solubility_admet":stored(E / "properties/endpoints.json"),

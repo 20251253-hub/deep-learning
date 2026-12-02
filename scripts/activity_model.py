@@ -91,6 +91,8 @@ def score(frame, learners, median, train_fps, training_ids):
     fps = fingerprints(frame.smiles)
     out = frame[["id", "smiles"]].copy()
     out["median_pIC50"] = median
+    # Fixed tree summation order makes the saved inference CSV byte-reproducible.
+    learners["rf"].n_jobs = 1
     out["rf_pIC50"] = learners["rf"].predict(features(fps))
     out["dmpnn_pIC50"] = graph_predict(learners["dmpnn"], frame)
     nearest = [DataStructs.BulkTanimotoSimilarity(fp, train_fps) for fp in fps]

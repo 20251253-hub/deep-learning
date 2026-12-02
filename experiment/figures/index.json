@@ -1,0 +1,22 @@
+[
+  {
+    "file": "experiment/figures/properties.png",
+    "caption_ko": "Ro5 위반이 1개 이하인 454개 후보의 예측 용해도와 hERG 차단 확률. 세 용해도 기준을 적용하면 각각 197, 126, 84개가 남는다. hERG는 후속 검토 지표다.",
+    "source_sha256": {
+      "experiment/properties/predictions.csv": "429642d6c0689d7d1820772305dc046e00b3004b5c1871fdb7b1b43612da3ca6",
+      "experiment/properties/decisions.csv": "b4f44515f946a22a44c66eef97aa098a9cc1413cc4120a006d8a3a403d286f30",
+      "experiment/properties/endpoints.json": "8d565ec7c4cd8b2cbcf9e93130aa5e925bf8c5f1de4a7a4478b08feae6664739"
+    },
+    "figure_sha256": "c63f1f5a9a3cd2bb73bbc9c95814244c8277a669e614b39fca8ffcc581f7269e"
+  },
+  {
+    "file": "experiment/figures/activity_validation.png",
+    "caption_ko": "학습·검증과 골격을 분리한 시험 물질 81개의 관측값과 Random forest 예측값. 모델 선택은 검증 MAE를 사용했고, 오른쪽은 같은 분할에서의 기준 모델과 비교한 결과다.",
+    "source_sha256": {
+      "experiment/activity/test_predictions.csv": "fadaf97e29e2034a5fafed38dabcb9123e87a9d8cdcb32f07d6ba82b97b33af1",
+      "experiment/activity/metrics.csv": "9c28f3e8c8bfa8d1f880765e3b226af3c6ed20c9d9a5c11ea221ece2525ba29d",
+      "experiment/activity/model_card.json": "c6c32c8a295e47cb53afbaca3c51f460ae4cbfa782369516a436218d2692d4eb"
+    },
+    "figure_sha256": "5f3c1fd51173cbd099ccb731218cf19b770ba66bf5a0e8652fc0761712129b9d"
+  }
+]
