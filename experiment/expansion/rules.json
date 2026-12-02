@@ -1,0 +1,15 @@
+{
+  "version": "IIH-expansion-v1",
+  "scope": "Supplementary screening cohort only. The primary 512 / 12 cohort and its final ranking are independent. No docking or promotion is performed by this script.",
+  "source": "Official ChEMBL 37 chemreps. Confirm release SHA-256 and exact match of primary positions 1-512 (ID, raw SMILES). Rank all release IDs by SHA256(UTF8('w13:' + chembl_id)), ascending. Take positions 513-4096 inclusive without backfill.",
+  "preprocessing": "Apply the same RDKit canonical_parent as the primary library. Exclude invalid structures, primary or known HSD11B1 IDs/standardized parents, and duplicate new parents, retaining the earliest hash position.",
+  "models": "Use the primary saved RF and D-MPNN. Recreate the same Delaney MLP from the primary recipe, and compare predictions on the primary library before scoring expansion structures. Use the identical ADMET-AI checkpoint set and endpoint definitions. Never fit on expansion labels or candidates.",
+  "eligibility": "At most one Ro5 violation, predicted logS >= -4 and finite activity / property / ADMET outputs. Flags for absorption, hERG and CYP3A4 are advisory and never used as hard exclusions. Exclude scaffolds present in the primary 512 from the follow-up shortlist. Murcko empty scaffold receives the same (acyclic) group as the primary cohort.",
+  "priority_slots": 6,
+  "minimum_training_similarity_for_priority": 0.3,
+  "priority_order": "Validated primary model's predicted pIC50 descending, then lexicographic ChEMBL ID ascending. Take at most one candidate per scaffold.",
+  "exploration_slots": 6,
+  "exploration_order": "Independent of activity rank; SHA256(UTF8('IIH-expansion-explore-v1:' + chembl_id)) ascending across all eligible candidates, then ChEMBL ID ascending. No similarity threshold. Skip scaffolds already selected.",
+  "shortage": "Leave slots empty when insufficient eligible scaffolds remain. Do not replace a failed calculation with a low score.",
+  "outputs": "Preserve rank, identities, raw and standardized structures, reasons for exclusion, model outputs, domain flags, and counts of screened and newly represented scaffolds. The shortlist is for proposed follow-up only."
+}

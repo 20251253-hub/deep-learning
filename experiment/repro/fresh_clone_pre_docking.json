@@ -1,0 +1,11 @@
+{
+    "commit":  "535b07696eef1999c0661b37e029ffa0b56a59d0",
+    "utc":  "2026-12-02T16:30:47.2154749Z",
+    "scope":  "Offline fresh clone: actual model inference, property replay and pilot selection",
+    "match":  "byte-for-byte",
+    "sha256":  {
+                   "experiment/activity/library_predictions.csv":  "ce03b03e30570260c587eb8ac42a6a21b20ae06e411c2ec11724bf7fa9a3603b",
+                   "experiment/selection/pilot.csv":  "9e97cf8e86d81cd7574953118ce7b0b3b6803b4dc8bacdde3d57f4e0bc7f5d5f",
+                   "experiment/selection/screening_audit.csv":  "f8bee53582e81c7a3cc6ed75b640a52d1b85a3c4a0a2c3bd39d79eba639ced4b"
+               }
+}

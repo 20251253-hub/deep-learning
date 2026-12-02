@@ -93,7 +93,8 @@ def verify():
         for path, digest in {**entry["source_sha256"],entry["file"]:entry["figure_sha256"]}.items():
             require(hashlib.sha256(Path(path).read_bytes()).hexdigest() == digest, f"Figure source or image: {path}")
     test = rows(E / "activity/test_predictions.csv")
-    return {"target_comparison":comparison, "counts":count, "finalists":final,
+    return {"target_comparison":comparison, "clinical_evidence":rows(E / "target_review/clinical_evidence.csv"),
+            "counts":count, "finalists":final,
             "model_metrics":rows(E/"activity/metrics.csv"), "domain_low":activity["low_similarity_count"],
             "domain_pilot_low":sum(yes(r["low_similarity_flag"]) for r in pilot.values()),
             "domain_test_low":sum(yes(r["low_similarity_flag"]) for r in test),
