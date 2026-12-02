@@ -1,0 +1,4 @@
+metric,model,estimate,ci95_low,ci95_high,test_molecules,test_scaffolds,bootstrap_draws,valid_draws,seed,cluster,interval,predictions_sha256
+MAE_pIC50,rf,0.5367369624865057,0.4444572667856757,0.6156578005184795,81,50,5000,5000,20261203,test_Murcko_scaffold,"paired percentile, molecule-weighted within bootstrap replicate",fadaf97e29e2034a5fafed38dabcb9123e87a9d8cdcb32f07d6ba82b97b33af1
+Spearman_rho,rf,0.6272891061096484,0.41684471730019373,0.7331187598237143,81,50,5000,5000,20261203,test_Murcko_scaffold,"paired percentile, molecule-weighted within bootstrap replicate",fadaf97e29e2034a5fafed38dabcb9123e87a9d8cdcb32f07d6ba82b97b33af1
+MAE_model_minus_train_median_pIC50,rf,-0.15747568106922616,-0.2865454389447348,-0.03239095342159775,81,50,5000,5000,20261203,test_Murcko_scaffold,"paired percentile, molecule-weighted within bootstrap replicate",fadaf97e29e2034a5fafed38dabcb9123e87a9d8cdcb32f07d6ba82b97b33af1

@@ -1,0 +1,9 @@
+﻿target_id	kind	url	snapshot	sha256
+CHEMBL4235	ChEMBL37_mirror	https://scigantic-chembl.s3.amazonaws.com/chembl_37/parquet/_index.json	CHEMBL4235.json.gz	a7b7bdaf6f9b2b64468824bda493888277a29512e9a9c0b987d69a692aadc7a7
+CHEMBL4235	target	https://www.ebi.ac.uk/chembl/explore/target/CHEMBL4235	CHEMBL4235.json.gz	a7b7bdaf6f9b2b64468824bda493888277a29512e9a9c0b987d69a692aadc7a7
+CHEMBL4235	PDB	https://www.ebi.ac.uk/pdbe/api/pdb/entry/experiment/2ilt	CHEMBL4235.json.gz	a7b7bdaf6f9b2b64468824bda493888277a29512e9a9c0b987d69a692aadc7a7
+CHEMBL4235	clinical_trial	https://doi.org/10.1093/braincomms/fcz050	CHEMBL4235.json.gz	a7b7bdaf6f9b2b64468824bda493888277a29512e9a9c0b987d69a692aadc7a7
+CHEMBL1827	ChEMBL37_mirror	https://scigantic-chembl.s3.amazonaws.com/chembl_37/parquet/_index.json	CHEMBL1827.json.gz	ff3836a20b28fd558b1d3bb23ca5cddabe43e2cca8969123cb83d26e0ac49ede
+CHEMBL1827	target	https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1827	CHEMBL1827.json.gz	ff3836a20b28fd558b1d3bb23ca5cddabe43e2cca8969123cb83d26e0ac49ede
+CHEMBL1827	PDB	https://www.ebi.ac.uk/pdbe/api/pdb/entry/experiment/1udt	CHEMBL1827.json.gz	ff3836a20b28fd558b1d3bb23ca5cddabe43e2cca8969123cb83d26e0ac49ede
+CHEMBL1827	clinical_trial	https://doi.org/10.1056/NEJM199805143382001	CHEMBL1827.json.gz	ff3836a20b28fd558b1d3bb23ca5cddabe43e2cca8969123cb83d26e0ac49ede

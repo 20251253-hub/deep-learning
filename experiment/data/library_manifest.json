@@ -1,0 +1,11 @@
+{
+  "rdkit": "2026.09.2",
+  "sample_size": 512,
+  "library_size": 512,
+  "library_scaffolds": 498,
+  "known_reference": "activity_known_structures.csv",
+  "known_reference_sha256": "934db724867882e2fe21a0fc794b8caf5f51ce4e9b8f7e6de1b626fd22989b90",
+  "known_reference_rows": 3990,
+  "sample_sha256": "ef0bea8dc7f79ae8db529edfb651af4d40e4f4c714556f4578fc38811145edf9",
+  "library_sha256": "a8336d42737f899c7211db2af822b1117180952b6c0079b1a1ee15a3b2d14d1c"
+}

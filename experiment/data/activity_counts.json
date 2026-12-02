@@ -1,0 +1,23 @@
+{
+  "status": {
+    "not_direct_binding_assay": 254,
+    "not_exact_IC50_nM": 1901,
+    "included": 841,
+    "not_single_protein_format": 2703,
+    "validity_or_duplicate_flag": 543,
+    "repeat_range_gt_one_log": 14,
+    "species_explicitly_unknown": 91,
+    "plasma_matrix": 74,
+    "variant_sequence": 11,
+    "missing_or_invalid_structure": 9
+  },
+  "raw": 6441,
+  "known_id_structure_pairs": 3990,
+  "unique_clean_parents": 817,
+  "scaffolds": 331,
+  "split": {
+    "train": 593,
+    "val": 143,
+    "test": 81
+  }
+}

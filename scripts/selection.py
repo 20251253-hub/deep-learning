@@ -70,11 +70,7 @@ def diverse(records, used, size):
     return chosen
 
 
-def pilot():
-    policy = json.loads((OUT / "rules.json").read_text(encoding="utf-8"))
-    records = join_predictions()
-    card = json.loads((E / "activity/model_card.json").read_text())
-    validated = card["test_activity_gate_pass"]
+def choose_pilot(records, policy, validated):
     assert all(yes(r["test_activity_gate_pass"]) == validated for r in records)
     pool = [r for r in records if yes(r["property_pass"])]
     pool.sort(key=lambda r: (-float(r["pred_pIC50"]) if validated else 0, r["id"]))
@@ -86,13 +82,20 @@ def pilot():
     choices.update({r["id"]: "exploration" for r in explore})
     for r in records:
         r["pilot_group"] = choices.get(r["id"], "")
+    return top + explore
+
+
+def pilot():
+    policy = json.loads((OUT / "rules.json").read_text(encoding="utf-8"))
+    records = join_predictions()
+    card = json.loads((E / "activity/model_card.json").read_text())
+    chosen = choose_pilot(records, policy, card["test_activity_gate_pass"])
     write(OUT / "screening_audit.csv", records, list(records[0]))
-    write(OUT / "pilot.csv", top + explore, list(records[0]))
-    print(f"Library {len(records)}, properties {len(pool)}, selected {len(top + explore)}")
+    write(OUT / "pilot.csv", chosen, list(records[0]))
+    print(f"Library {len(records)}, properties {sum(yes(r['property_pass']) for r in records)}, selected {len(chosen)}")
 
 
 def final():
-    policy = json.loads((OUT / "rules.json").read_text(encoding="utf-8"))
     pilot_rows = by_id(OUT / "pilot.csv")
     redock = rows(E / "docking/redock.csv")
     if (len(redock) != 1 or redock[0]["engine"].upper() != "GNINA"

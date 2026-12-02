@@ -1,0 +1,37 @@
+{
+  "retrieved_utc": "2026-12-02T16:02:22.944549+00:00",
+  "release": "ChEMBL_37",
+  "upstream": "https://ftp.ebi.ac.uk/pub/databases/chembl/ChEMBLdb/releases/chembl_37/",
+  "attribution": "ChEMBL data from EMBL-EBI, CC BY-SA 3.0",
+  "mirror_index": "https://scigantic-chembl.s3.amazonaws.com/chembl_37/parquet/_index.json",
+  "parquet_tables": [
+    "target_dictionary",
+    "target_components",
+    "component_sequences",
+    "assays",
+    "bioassay_ontology",
+    "docs",
+    "molecule_dictionary",
+    "activities",
+    "compound_structures"
+  ],
+  "target": {
+    "tid": 11489,
+    "chembl_id": "CHEMBL4235",
+    "pref_name": "11-beta-hydroxysteroid dehydrogenase 1",
+    "organism": "Homo sapiens",
+    "target_type": "SINGLE PROTEIN",
+    "accession": "P28845"
+  },
+  "selection": "all assays and all activities assigned to CHEMBL4235",
+  "activity": {
+    "url": "https://scigantic-chembl.s3.amazonaws.com/chembl_37/parquet/",
+    "sha256_gzip": "30d2c46804c9300f7483b7132d86b528cf4594e4b7a1f35e759773d20b5aa08c",
+    "rows": 6441
+  },
+  "assay": {
+    "url": "https://scigantic-chembl.s3.amazonaws.com/chembl_37/parquet/",
+    "sha256_gzip": "8f9f77e3a4c4f12513fff01438896594e3de5e468e75d76d21dfe80652cddceb",
+    "rows": 311
+  }
+}

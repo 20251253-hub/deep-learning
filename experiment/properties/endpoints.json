@@ -1,0 +1,70 @@
+{
+  "source": "W13 predict.py, Delaney ESOL",
+  "training_data_sha256": "8c06a76f0c6487d29ab0f903e6a7a7139f189ab3c1178f159c8be8964602f189",
+  "train_n": 1025,
+  "test_n": 103,
+  "test_mae_log10_mol_l": 0.7004056301369119,
+  "split_seed": 13,
+  "scaffold_overlap": 0,
+  "features": [
+    "MW",
+    "cLogP",
+    "HBD",
+    "HBA",
+    "TPSA",
+    "rotatable_bonds"
+  ],
+  "hidden_sizes": [
+    32,
+    16
+  ],
+  "n_iter": 456,
+  "library_sha256": "a8336d42737f899c7211db2af822b1117180952b6c0079b1a1ee15a3b2d14d1c",
+  "n_scored": 512,
+  "n_ro5": 454,
+  "n_pass": 126,
+  "n_ro5_pass_by_logS_threshold": {
+    "-4.5": 197,
+    "-4.0": 126,
+    "-3.5": 84
+  },
+  "n_pass_within_one_test_mae_of_logS_threshold": 54,
+  "software": {
+    "admet-ai": "2.0.1",
+    "chemprop": "2.3.1",
+    "torch": "2.15.0",
+    "rdkit": "2026.9.2",
+    "scikit-learn": "1.9.1",
+    "numpy": "2.4.6",
+    "pandas": "3.1.2",
+    "lightning": "2.6.6"
+  },
+  "python": "3.11.18",
+  "admet_device": "cpu",
+  "admet_inference_threads": 2,
+  "admet_checkpoints_sha256": {
+    "admet_classification/model_0.pt": "9a5fb298a6564e8ef739890c90b02e831521073f49eefd2310fb56cdb61a2378",
+    "admet_classification/model_1.pt": "2bf047553eef397060af376e78dd4e990114df8428e05f734c4e4aca284280ca",
+    "admet_classification/model_2.pt": "0e9d7eb3ff0b53bd2f20e43a75e0872c682b0ee27059dd50735c416d97a3fd24",
+    "admet_classification/model_3.pt": "4b35cb5686f23c6e3e5a4c587a5c4dd79b7f1f46be26684260c0b78366145d58",
+    "admet_classification/model_4.pt": "9fdac559e3058b5f7b03780f9c696223d27adb94c78f9eb9aba6154e2dbff492",
+    "admet_regression/model_0.pt": "c709dc4526dc7f6cf39cea64190f63adbb2b95e280d34582c492fc53da64a1a4",
+    "admet_regression/model_1.pt": "57e8011a180cddf8acf66f94f5b123023c3fed503e3870a2f3f6f5300a7f3c82",
+    "admet_regression/model_2.pt": "05e8509fea4ddc4686c521d75ee2fe770113cb93f09a849a6378b0a0e3ce113e",
+    "admet_regression/model_3.pt": "04b265ff444190247b159932ab2225afc844bae9552299bf1ddf99b336c28d71",
+    "admet_regression/model_4.pt": "b58c76493744edfb022e50e531a8ad82453bdf543c2195d878ecfd248795c7c8"
+  },
+  "endpoints": {
+    "pred_logS": "ESOL MLP predicted log10(mol/L); higher is more soluble. Keep >= -4.0.",
+    "HIA_Hou": "ADMET-AI classification score, 0-1; higher indicates greater probability of human intestinal absorption. Low absorption flag if <0.5.",
+    "hERG": "ADMET-AI classification score, 0-1; higher indicates greater probability of hERG blockage. Review flag if >=0.5.",
+    "CYP3A4_Veith": "ADMET-AI classification score, 0-1; higher indicates greater probability of CYP3A4 inhibition. Review flag if >=0.5.",
+    "property_pass": "Requires <=1 Lipinski violation and pred_logS >= -4. ADMET flags inform risk review; they are not independently calibrated clinical cutoffs."
+  },
+  "sources": [
+    "https://github.com/swansonk14/admet_ai",
+    "https://tdcommons.ai/single_pred_tasks/adme/",
+    "https://tdcommons.ai/single_pred_tasks/tox/",
+    "https://doi.org/10.1021/ci034243x"
+  ]
+}

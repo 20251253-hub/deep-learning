@@ -1,0 +1,33 @@
+{
+  "target": "CHEMBL4235",
+  "endpoint": "pIC50 = 9 - log10(IC50 in nM)",
+  "model_chosen_by_validation_MAE": "rf",
+  "test_activity_gate_pass": true,
+  "gate": "frozen model test MAE < train-median test MAE and test Spearman rho > 0",
+  "median_train": 7.6777807052660805,
+  "max_epochs": 40,
+  "best_epoch_one_based": 12,
+  "seed": 13,
+  "train_seconds": {
+    "rf": 0.9896398999844678,
+    "dmpnn": 5.047133700019913
+  },
+  "device": "cpu",
+  "python": "3.11.18",
+  "package_versions": {
+    "torch": "2.15.0",
+    "lightning": "2.6.6",
+    "chemprop": "2.3.1",
+    "numpy": "2.4.6",
+    "scikit-learn": "1.9.1",
+    "rdkit": "2026.9.2",
+    "scipy": "1.17.1",
+    "pandas": "3.1.2"
+  },
+  "sha256": {
+    "activity_clean.csv": "ee1ff9ca586a3d591745906954db895d952ea7ab682cc24fe245f04da718ba9d",
+    "splits.csv": "7bf6761e149f94acd2ceb8e48abd58ffb7931441b1c7695e6708a26caaaa5903",
+    "rf.joblib": "8458d4b069a0d31a18cea942d0ba3dc6f2f8f7ce8040818f02b5943fdf01212d",
+    "dmpnn.pt": "60e5becdcf9a944888fe6e2e86d230312033c1486a436109d121bd97cf61cb12"
+  }
+}

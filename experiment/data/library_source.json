@@ -1,0 +1,14 @@
+{
+  "release": "ChEMBL 37",
+  "release_url": "https://ftp.ebi.ac.uk/pub/databases/chembl/ChEMBLdb/releases/chembl_37/",
+  "sampling_source": "W13_학생실습_보고서예시포함.zip",
+  "archive_sha256": "812629b49af5cbba2d9eef7ddcbf7990d4294238d6cf7577b0b70528ebb89a00",
+  "member": "experiment/audit.csv",
+  "member_sha256": "92bb12b73e473b11f06a8b1efbe360b2156d8b04d68348f8362a9043d623f732",
+  "original_fields_used": [
+    "id",
+    "smiles"
+  ],
+  "sampling_method": "W13 screen.py selected 512 smallest SHA-256(w13:ID) digests from its release export of 2897819 rows. Verified the 512 unique supplied ID ordering; full export not needed to replay the deposited sample.",
+  "sample_sha256": "ef0bea8dc7f79ae8db529edfb651af4d40e4f4c714556f4578fc38811145edf9"
+}

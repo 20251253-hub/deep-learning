@@ -1,0 +1,101 @@
+"""Offline report preflight. Print verified facts only after all required checks pass."""
+import csv
+import hashlib
+import json
+import math
+import sys
+from collections import Counter
+from pathlib import Path
+
+from selection import E, OUT, by_id, choose_pilot, join_predictions, rows, yes
+
+
+def require(condition, reason):
+    if not condition:
+        raise ValueError(reason)
+
+
+def stored(path):
+    return json.loads(path.read_text(encoding="utf-8-sig"))
+
+
+def verify():
+    comparison = rows(E / "target_review/comparison.csv")
+    require({r["target_id"] for r in comparison} == {"CHEMBL4235", "CHEMBL1827"} and len(comparison)==2,
+            "target_review/comparison.csv: expected two distinct target comparisons")
+    with (E / "target_review/sources.tsv").open(encoding="utf-8-sig", newline="") as f:
+        targets = list(csv.DictReader(f, delimiter="\t"))
+    require({r["target_id"] for r in targets} == {r["target_id"] for r in comparison}, "Missing target source")
+    for r in targets:
+        path = E / "target_review" / r["snapshot"]
+        require(hashlib.sha256(path.read_bytes()).hexdigest() == r["sha256"], f"Target snapshot: {path}")
+    activity = stored(E / "activity/verification.json")
+    for path, digest in activity["sha256"].items():
+        require(hashlib.sha256(Path(path).read_bytes()).hexdigest() == digest, f"Activity checksum: {path}")
+    library, props = by_id(E / "data/library.csv"), by_id(E / "properties/decisions.csv")
+    predictions, audit = by_id(E / "activity/library_predictions.csv"), by_id(OUT / "screening_audit.csv")
+    require(library.keys() == props.keys() == predictions.keys() == audit.keys(), "Library ID mismatch")
+    original = join_predictions()
+    pilot = by_id(OUT / "pilot.csv")
+    require(set(pilot) == {cid for cid,r in audit.items() if r["pilot_group"]}, "Pilot ID mismatch")
+    require(all(yes(props[cid]["property_pass"]) for cid in pilot), "Ineligible pilot member")
+    require(len({r["scaffold"] for r in pilot.values()}) == len(pilot), "Repeated pilot scaffold")
+    policy = stored(OUT / "rules.json")
+    require(policy["version"] == 1, "Review screening rules version")
+    validated = stored(E / "activity/model_card.json")["test_activity_gate_pass"]
+    expected = choose_pilot(original, policy, validated)
+    require(original == list(audit.values()), "Audit differs from source predictions")
+    require(expected == list(pilot.values()), "Pilot differs from filed rules or values")
+    redock = rows(E / "docking/redock.csv")
+    require(len(redock)==1 and redock[0]["engine"].upper()=="GNINA" and yes(redock[0]["pass"]) and
+            0 <= float(redock[0]["top1_symmetry_rmsd_A"]) <= 2, "GNINA redock gate")
+    scores = by_id(E / "docking/scores.csv")
+    require(scores.keys() == pilot.keys(), "Docking ID mismatch")
+    eligible = []
+    for cid, record in scores.items():
+        require(record["engine"].upper()=="GNINA" and record["status"] in {"success","failed","failure"},
+                f"Unknown docking engine/status: {cid}")
+        if record["status"] != "success":
+            continue
+        aff, cnn = float(record["affinity"]), float(record["cnn_pose_score"])
+        require(math.isfinite(aff) and 0 <= cnn <= 1 and Path(record["pose_sdf"]).is_file(),
+                f"Pose file or score: {cid}")
+        if aff < 0 and cnn >= .5:
+            eligible.append(cid)
+    eligible.sort(key=lambda cid: (-float(predictions[cid]["pred_pIC50"]) if validated else 0,
+                                   -float(scores[cid]["cnn_pose_score"]), float(scores[cid]["affinity"]), cid))
+    final = rows(OUT / "finalists.csv")
+    require([r["id"] for r in final] == eligible[:3], "Finalists do not match preregistered ordering")
+    for r in final:
+        cid=r["id"]
+        require(all(r[k] == scores[cid][k] for k in ["affinity","cnn_pose_score","pose_sdf"]) and
+                all(r[k] == audit[cid][k] for k in ["smiles","scaffold","pred_pIC50","pred_logS","hERG","HIA_Hou"]),
+                f"Finalist source mismatch: {cid}")
+    count = {"Sample":len(rows(E/"data/library_sample.csv")), "Library":len(library),
+             "Ro5":sum(yes(r["ro5_pass"]) for r in props.values()),
+             "Solubility and Ro5":sum(yes(r["property_pass"]) for r in props.values()),
+             "Docking pilot":len(pilot),"Successful GNINA":sum(r["status"]=="success" for r in scores.values()),
+             "Pose criteria":len(eligible),"Finalists":len(final)}
+    saved = rows(OUT / "counts.csv")
+    require([(r["stage"],int(r["n"])) for r in saved] == list(count.items()), "Stage count mismatch")
+    index = stored(E / "figures/index.json")
+    require(bool(index), "Empty figure index")
+    for entry in index:
+        for path, digest in {**entry["source_sha256"],entry["file"]:entry["figure_sha256"]}.items():
+            require(hashlib.sha256(Path(path).read_bytes()).hexdigest() == digest, f"Figure source or image: {path}")
+    return {"target_comparison":comparison, "counts":count, "finalists":final,
+            "model_metrics":rows(E/"activity/metrics.csv"), "domain_low":activity["low_similarity_count"],
+            "domain_pilot_low":sum(yes(r["low_similarity_flag"]) for r in pilot.values()),
+            "gnina_redock":redock, "docking_status":dict(Counter(r["status"] for r in scores.values())),
+            "model_uncertainty":rows(E / "activity/test_uncertainty.csv"),
+            "solubility_admet":stored(E / "properties/endpoints.json"),
+            "curation":stored(E / "data/activity_counts.json"),
+            "figures":index}
+
+
+if __name__ == "__main__":
+    try:
+        print(json.dumps(verify(),ensure_ascii=False,indent=2))
+    except (OSError,ValueError,KeyError,csv.Error) as exc:
+        print(f"Incomplete or inconsistent report evidence: {exc}", file=sys.stderr)
+        sys.exit(1)
