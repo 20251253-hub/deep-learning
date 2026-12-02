@@ -49,6 +49,13 @@ def expansion():
         verified = stored(folder / "docking/verification.json")
         require(verified["pilot_input_sha256"] == hashlib.sha256((folder/"proposed_batch.csv").read_bytes()).hexdigest()
                 and verified["engines"]["GNINA"]["successful"] == result["successful"], "Supplemental docking audit")
+        result["by_arm"] = {}
+        for arm in sorted({r["arm"] for r in proposed.values()}):
+            arm_rows = [scores[cid] for cid in scores if proposed[cid]["arm"]==arm]
+            passed = [r["id"] for r in arm_rows if r["status"]=="success"
+                      and float(r["affinity"])<0 and float(r["cnn_pose_score"])>=0.5]
+            result["by_arm"][arm] = {"screened":len(arm_rows),"successful":sum(r["status"]=="success" for r in arm_rows),
+                                     "pass_same_pose_criteria":len(passed),"passing_ids":passed}
     return result
 
 
@@ -137,8 +144,12 @@ def verify():
         for path, digest in {**entry["source_sha256"],entry["file"]:entry["figure_sha256"]}.items():
             require(hashlib.sha256(Path(path).read_bytes()).hexdigest() == digest, f"Figure source or image: {path}")
     test = rows(E / "activity/test_predictions.csv")
+    contacts = rows(E / "docking/top_pose_contacts.csv")
+    nearest_contacts = {r["id"]:sorted((c for c in contacts if c["id"]==r["id"]),
+                        key=lambda c:float(c["min_heavy_distance_A"]))[:2] for r in final}
     return {"target_comparison":comparison, "clinical_evidence":rows(E / "target_review/clinical_evidence.csv"),
             "counts":count, "finalists":final, "structure_features":structures,
+            "top_pose_geometric_contacts":nearest_contacts,
             "model_metrics":rows(E/"activity/metrics.csv"), "domain_low":activity["low_similarity_count"],
             "domain_pilot_low":sum(yes(r["low_similarity_flag"]) for r in pilot.values()),
             "domain_test_low":sum(yes(r["low_similarity_flag"]) for r in test),

@@ -19,6 +19,7 @@ description: Solar Pro 4가 IIH 관련 사람 11β-HSD1 가상 스크리닝 실�
 - 추가 ChEMBL 표본이 있으면 검산 결과의 supplementary_chEMBL_cohort에서 추가 입력·예측·새 골격·제안·도킹 성공 수를 구분한다. 두 표본의 합집합 골격 수는 union_scaffolds를 사용한다. 추가 표본은 독립적인 탐색 범위 평가로 두고 최종 후보 선정에는 사전에 정한 기본 순위를 유지한다.
 - 시험·후보 세트의 훈련 자료 최근접 유사도를 비교해 활성 예측의 외삽 위험을 표시한다. 2ILT 재도킹은 건조 포켓 시도와 결정수 HOH A1010을 보존한 시도의 1위 자세를 모두 밝히고, 보존된 수용체·프로토콜 해시에 연결한다. 수용체 전처리에서 달라진 주변 수소 좌표도 있으므로 변화의 원인을 결정수 하나로 단정하지 않는다.
 - ADMET 확률은 사전 선정에서 위험 표시로 사용했다. `experiment/properties/admet_sensitivity.csv`가 보여 주는 별도 제외 시나리오는 민감도 분석으로 표시한다. 실제 통과 수와 가정한 통과 수를 각각 밝힌다.
+- 후보 간 pIC₅₀ 예측 차이를 시험 MAE와 함께 해석한다. logS가 판정선 근처인 후보, hERG 위험 표시, 미지정 입체중심, 훈련 세트 유사도 경계를 후보별로 연결한다. 경계값의 판정에는 원자료의 원래 정밀도를 사용한다. 시험 MAE를 개별 후보의 오차 한계로 사용하지 않는다.
 - 효소 IC₅₀ 예측·GNINA 자세 점수·결합 에너지 추정·ADMET 확률을 각자의 단위로 제시한다. 학습 화합물과의 낮은 유사도, 소수 도킹 표본, 임상 효능의 불확실성을 결과에 맞춰 해석한다.
 - `report/solar_report.json`에 제목(title), 요약(summary), 절 배열(sections)을 저장한다. 절마다 heading과 paragraphs를 넣고 필요하면 figures나 tables를 넣는다. 그림은 path, caption, sources를, 표는 caption, headers, rows, sources를 쓴다. sources에는 원자료의 저장소 상대경로나 논문 HTTPS 주소를 넣는다. `python scripts/render_report.py --root . --input report/solar_report.json --output report/final.docx`로 렌더링한다. 문장과 캡션은 JSON에서 그대로 옮긴다.
 - 본문 11pt, 20쪽 이내. 작업 목표는 5~6쪽이다. 실제 출력 문서의 쪽수·그림 잘림·표 행갈림을 확인한다. 문제가 있으면 이 스킬의 원인 지침을 수정한 다음 새 Solar Pro 4 세션에서 재생성한다. 같은 커밋을 새 경로에 clone한 독립 실행에서 후보 ID·단계별 수·표 표시값·그림 원자료가 일치하는지 대조한다.

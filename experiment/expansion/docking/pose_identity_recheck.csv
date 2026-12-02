@@ -1,0 +1,2 @@
+id,supplied_smiles,embedded_smiles,first_pose_smiles,prior_error,input_graph_and_all_specified_stereo_match,pose_sha256
+CHEMBL1624357,CN=C(NC1CCCCC1)c1ccc(Cl)cc1,CN=C(NC1CCCCC1)c1ccc(Cl)cc1,C/N=C(/NC1CCCCC1)c1ccc(Cl)cc1,Docked pose changed input connectivity or stereochemistry,1,93f20f06b3fb9bc96f702e371bf288be0b321293d198b4def2c612d1e0a7b6b1

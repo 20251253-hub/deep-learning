@@ -1,0 +1,25 @@
+{
+  "pilot_input_sha256": "8848aa8affe6ea26535aeb8cfe2680b25158520e73c551fc5507b558284f8dff",
+  "receptor_sha256": "4e38f22e972f5033ff38f39c1c129a6e81635b8f0c6e09f9d2ed8bb38f6a5f83",
+  "attempt_history": "experiment/docking/redock_attempts/protocol_decision.md",
+  "engines": {
+    "GNINA": {
+      "redock_rmsd_A": 1.2489,
+      "inputs": 12,
+      "successful": 12,
+      "failed_ids": [],
+      "pilot_ligand_seconds": 4517.866
+    }
+  },
+  "independent_guest_control": {
+    "absolute_differences": {
+      "affinity": 0.0,
+      "cnn_pose_score": 0.0,
+      "cnn_affinity": 0.0,
+      "top1_symmetry_rmsd_A": 0.0,
+      "nposes": 0.0,
+      "pass": 0.0
+    },
+    "all_native_pose_bytes_identical": true
+  }
+}

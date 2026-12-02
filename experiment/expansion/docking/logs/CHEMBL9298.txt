@@ -1,0 +1,45 @@
+              _             
+             (_)            
+   __ _ _ __  _ _ __   __ _ 
+  / _` | '_ \| | '_ \ / _` |
+ | (_| | | | | | | | | (_| |
+  \__, |_| |_|_|_| |_|\__,_|
+   __/ |                    
+  |___/                     
+
+gnina v1.1 master:e4cb380+   Built Dec 18 2023.
+gnina is based on smina and AutoDock Vina.
+Please cite appropriately.
+
+WARNING: No GPU detected. CNN scoring will be slow.
+Recommend running with single model (--cnn crossdock_default2018)
+or without cnn scoring (--cnn_scoring=none).
+
+Commandline: gnina -r /home/researcher/run-CHEMBL9298/input_2ILT_A_NAP_W1010.pdbqt -l /home/researcher/run-CHEMBL9298/input_CHEMBL9298.sdf -o /home/researcher/run-CHEMBL9298/output.sdf --seed 20261203 --cpu 4 --no_gpu --exhaustiveness 4 --num_modes 5 --cnn_scoring rescore --cnn crossdock_default2018 --pose_sort_order CNNscore --center_x 64.856379 --size_x 22 --center_y 102.909172 --size_y 22 --center_z 46.065414 --size_z 22
+Using random seed: 20261203
+
+0%   10   20   30   40   50   60   70   80   90   100%
+|----|----|----|----|----|----|----|----|----|----|
+***************************************************
+CHEMBL9298 | pose 0 | initial pose not within box
+CHEMBL9298 | pose 0 | ligand outside box
+CHEMBL9298 | pose 0 | ligand outside box
+CHEMBL9298 | pose 0 | ligand outside box
+CHEMBL9298 | pose 0 | ligand outside box
+CHEMBL9298 | pose 0 | ligand outside box
+CHEMBL9298 | pose 0 | ligand outside box
+CHEMBL9298 | pose 0 | ligand outside box
+CHEMBL9298 | pose 0 | ligand outside box
+CHEMBL9298 | pose 0 | ligand outside box
+CHEMBL9298 | pose 0 | initial pose not within box
+CHEMBL9298 | pose 0 | ligand outside box
+CHEMBL9298 | pose 0 | ligand outside box
+
+mode |  affinity  |  intramol  |    CNN     |   CNN
+     | (kcal/mol) | (kcal/mol) | pose score | affinity
+-----+------------+------------+------------+----------
+    1       -2.31       -0.37       0.8124      3.874
+    2       -2.35       -0.31       0.8038      3.848
+    3       -2.50       -0.25       0.7412      4.014
+    4       -2.49       -0.39       0.7365      3.875
+    5       -2.95       -0.34       0.7124      3.983
