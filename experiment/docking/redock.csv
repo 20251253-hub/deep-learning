@@ -1,0 +1,2 @@
+id,engine,status,affinity,cnn_pose_score,cnn_affinity,pose_sdf,nposes,elapsed_s,error,top1_symmetry_rmsd_A,threshold_A,pass
+NN1,GNINA,success,-11.26934,0.9603860378,8.097410202,experiment/docking/poses/NN1.sdf,5,305.864,,1.2489,2.0,1

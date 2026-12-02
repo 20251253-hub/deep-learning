@@ -1,0 +1,2 @@
+id,expected_inchikey,primary_attempt,diagnostics,action
+CHEMBL3742157,LUSHMQJACCXDGK-RHSJZBMNSA-N,ETKDGv3 standard and random-coordinate builds failed,"srETKDGv3, ETDG, KDG, ETKDGv2, ETKDGv3 randomized starts also failed. Open Babel builder+MMFF94 could not preserve marked stereocentres (recovered InChIKey differed). PubChem CID 127038064 returned HTTP 404 for a 3D conformer.",retain failed ID; no score imputation or substitute stereoisomer

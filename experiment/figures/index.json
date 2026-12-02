@@ -18,5 +18,54 @@
       "experiment/activity/model_card.json": "c6c32c8a295e47cb53afbaca3c51f460ae4cbfa782369516a436218d2692d4eb"
     },
     "figure_sha256": "5f3c1fd51173cbd099ccb731218cf19b770ba66bf5a0e8652fc0761712129b9d"
+  },
+  {
+    "file": "experiment/figures/scaffold_coverage.png",
+    "caption_ko": "원본 표본 추출 순서에 따른 고유 골격 누적 수. 기본 표본의 498개에서 확장 후 3,758개가 되었다. 제외된 구조는 골격 수에 추가하지 않았다.",
+    "source_sha256": {
+      "experiment/data/library_audit.csv": "1d25f1123f9e18a0e0dfedccb7fe33911831509498591baeac209cb5b472939f",
+      "experiment/expansion/preprocessing.csv": "a7895599e67f3779addbefc58141230efb8ac66bdf6d0b7109ace25f763f808f",
+      "experiment/expansion/summary.json": "451a8d5e57387f9f2715d6793aa13e3d06cf6e6ed0c689b49732b81867b4baaa"
+    },
+    "figure_sha256": "a67505492172e388ff9cd1d971880271b23a0a4b9efbab7d84dd0c9307a45e0b"
+  },
+  {
+    "file": "experiment/docking/redock_overlay.png",
+    "caption_ko": "동일한 단백질 좌표계에서 본 NN1 관측 자세와 재도킹 1위 자세. 판정은 3차원 중원자 RMSD를 사용했다.",
+    "source_sha256": {
+      "experiment/docking/redock.csv": "8804283b5251c439c4e46b85116a512902b7e4598bfe54901e0596d365dd201e",
+      "experiment/docking/redock_overlay_points.csv": "ab045a7fa7c166edc1c9b64847c263419a3e123daff777058b92c917faff9be1",
+      "experiment/docking/gnina_protocol.json": "8b7cb66f068fb350d913cfb2e928108f21edbf7aff5539a2183d65fbca991a1c"
+    },
+    "figure_sha256": "079be43b058df650702fceedede43cd6f8ca00b29896877ac121f3785a8924d2"
+  },
+  {
+    "file": "experiment/figures/selection_counts.png",
+    "caption_ko": "단계별 후보 수. 단계의 정의와 계산 실패는 counts.csv 및 해당 단계의 판정 파일을 따른다.",
+    "source_sha256": {
+      "experiment/selection/counts.csv": "56214a13d7cd23e60a66c1796229ca05a37c3bffdcad4d7e864f23742ef6ea52"
+    },
+    "figure_sha256": "36326369081e00596a0c7d04ccb45e4702400c092e9f52bd9921690ca62a3c80"
+  },
+  {
+    "file": "experiment/figures/finalist_structures.png",
+    "caption_ko": "최종 후보의 구조에서 녹색은 Bemis–Murcko 골격이다. 숫자는 예측 용해도와 hERG 차단 확률이다.",
+    "source_sha256": {
+      "experiment/selection/finalists.csv": "8c77f515ba968bc741262d4e0d9ffecfc7128ba525624278875711a5f79f3265",
+      "experiment/properties/predictions.csv": "429642d6c0689d7d1820772305dc046e00b3004b5c1871fdb7b1b43612da3ca6",
+      "experiment/selection/structure_features.csv": "f72a25b2fb338f593e118888942aae1928e6ffe0979c232c46713e6e8d8ceb42"
+    },
+    "figure_sha256": "f416092434188383699e66a369dc52974359251731f702c7ac6df7086b31a7ab"
+  },
+  {
+    "file": "experiment/figures/activity_docking.png",
+    "caption_ko": "재도킹 검증을 통과한 설정에서 실제 도킹에 성공한 11개의 활성 예측값과 GNINA 첫 자세 점수. 점선은 미리 정한 자세 점수 기준이며 테두리 기호는 최종 선정한 3개 구조를 가리킨다. CNN 자세 점수는 자세의 타당성에 대한 모델 출력이다.",
+    "source_sha256": {
+      "experiment/selection/pilot.csv": "9e97cf8e86d81cd7574953118ce7b0b3b6803b4dc8bacdde3d57f4e0bc7f5d5f",
+      "experiment/docking/redock.csv": "8804283b5251c439c4e46b85116a512902b7e4598bfe54901e0596d365dd201e",
+      "experiment/docking/scores.csv": "7df80dee708e9f7fd48939b078e04127c0ce2199eacd91bed6a078b289220d31",
+      "experiment/selection/finalists.csv": "8c77f515ba968bc741262d4e0d9ffecfc7128ba525624278875711a5f79f3265"
+    },
+    "figure_sha256": "a9efcb7551458fe00f488cac433505af6fe50ce597cbc37e692e963696d0cab2"
   }
 ]

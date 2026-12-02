@@ -1,0 +1,4 @@
+id,smiles,formula,scaffold,rings,aromatic_rings,amide_groups,ether_groups,sulfonamide_groups,halogen_atoms,unassigned_tetrahedral_centers
+CHEMBL4909099,N[C@H]1CN(C(=O)Cc2ccc3cccnc3c2)CC12CCC2,C18H21N3O,O=C(Cc1ccc2cccnc2c1)N1CCC2(CCC2)C1,4,2,1,0,0,0,0
+CHEMBL1326069,COc1cccc(Oc2ccc3nnc(C(F)(F)F)n3n2)c1,C13H9F3N4O2,c1ccc(Oc2ccc3nncn3n2)cc1,3,3,0,2,0,3,0
+CHEMBL3471843,CN(Cc1ccccn1)C1COC2(CCN(Cc3cccnc3)CC2)C1,C21H28N4O,c1ccc(CNC2COC3(CCN(Cc4cccnc4)CC3)C2)nc1,4,2,0,1,0,0,1

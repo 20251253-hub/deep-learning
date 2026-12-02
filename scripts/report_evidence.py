@@ -1,5 +1,6 @@
 """Offline report preflight. Print verified facts only after all required checks pass."""
 import csv
+import gzip
 import hashlib
 import json
 import math
@@ -44,6 +45,10 @@ def expansion():
             require(hashlib.sha256(Path(r["pose_sdf"]).read_bytes()).hexdigest()==r["pose_sha256"],f"Supplemental pose: {cid}")
     result.update(docking_complete=scores.keys()==proposed.keys(),returned=len(scores),
                   successful=sum(r["status"]=="success" for r in scores.values()))
+    if result["docking_complete"]:
+        verified = stored(folder / "docking/verification.json")
+        require(verified["pilot_input_sha256"] == hashlib.sha256((folder/"proposed_batch.csv").read_bytes()).hexdigest()
+                and verified["engines"]["GNINA"]["successful"] == result["successful"], "Supplemental docking audit")
     return result
 
 
@@ -61,6 +66,13 @@ def verify():
     for path, digest in activity["sha256"].items():
         require(hashlib.sha256(Path(path).read_bytes()).hexdigest() == digest, f"Activity checksum: {path}")
     library, props = by_id(E / "data/library.csv"), by_id(E / "properties/decisions.csv")
+    activity_archive = E / "data/activity_source/activity.json.gz"
+    with gzip.open(activity_archive, "rt", encoding="utf-8") as stream:
+        measured_ids = {r["molecule_chembl_id"] for r in json.load(stream)}
+    require(library.keys().isdisjoint(measured_ids), "Measured ID in primary sample")
+    if (E / "expansion/library.csv").is_file():
+        require(by_id(E / "expansion/library.csv").keys().isdisjoint(measured_ids),
+                "Measured ID in supplementary sample")
     predictions, audit = by_id(E / "activity/library_predictions.csv"), by_id(OUT / "screening_audit.csv")
     require(library.keys() == props.keys() == predictions.keys() == audit.keys(), "Library ID mismatch")
     original = join_predictions()
@@ -98,6 +110,9 @@ def verify():
                                    -float(scores[cid]["cnn_pose_score"]), float(scores[cid]["affinity"]), cid))
     final = rows(OUT / "finalists.csv")
     require([r["id"] for r in final] == eligible[:3], "Finalists do not match preregistered ordering")
+    structures = rows(OUT / "structure_features.csv")
+    require([(r["id"],r["smiles"],r["scaffold"]) for r in structures] ==
+            [(r["id"],r["smiles"],r["scaffold"]) for r in final], "Structure panel input mismatch")
     for r in final:
         cid=r["id"]
         require(all(r[k] == scores[cid][k] for k in ["affinity","cnn_pose_score","pose_sdf"]) and
@@ -123,13 +138,18 @@ def verify():
             require(hashlib.sha256(Path(path).read_bytes()).hexdigest() == digest, f"Figure source or image: {path}")
     test = rows(E / "activity/test_predictions.csv")
     return {"target_comparison":comparison, "clinical_evidence":rows(E / "target_review/clinical_evidence.csv"),
-            "counts":count, "finalists":final,
+            "counts":count, "finalists":final, "structure_features":structures,
             "model_metrics":rows(E/"activity/metrics.csv"), "domain_low":activity["low_similarity_count"],
             "domain_pilot_low":sum(yes(r["low_similarity_flag"]) for r in pilot.values()),
             "domain_test_low":sum(yes(r["low_similarity_flag"]) for r in test),
             "train_similarity_test_median":median(float(r["train_max_tanimoto"]) for r in test),
             "train_similarity_library_median":median(float(r["train_max_tanimoto"]) for r in predictions.values()),
             "gnina_redock":redock, "docking_status":dict(Counter(r["status"] for r in scores.values())),
+            "docking_verification":stored(E / "docking/verification.json"),
+            "docking_exclusions":[{"id":cid, "status":r["status"], "affinity":r["affinity"],
+                "cnn_pose_score":r["cnn_pose_score"], "error":r.get("error","")} for cid,r in scores.items()
+                if cid not in eligible],
+            "redock_first_attempt":rows(E / "docking/redock_attempts/dry/redock.csv"),
             "model_uncertainty":rows(E / "activity/test_uncertainty.csv"),
             "admet_sensitivity":rows(E / "properties/admet_sensitivity.csv"),
             "solubility_admet":stored(E / "properties/endpoints.json"),

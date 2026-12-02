@@ -10,7 +10,7 @@ from matplotlib.ticker import MaxNLocator
 import numpy as np
 import pandas as pd
 from rdkit import Chem
-from rdkit.Chem import Draw
+from rdkit.Chem import Draw, Fragments, rdMolDescriptors
 from rdkit.Chem.Scaffolds import MurckoScaffold
 
 
@@ -39,7 +39,11 @@ def save(fig, name, caption, sources):
     target = OUT / name
     fig.savefig(target, dpi=260, bbox_inches="tight", facecolor="white")
     plt.close(fig)
-    return {"file": f"experiment/figures/{name}", "caption_ko": caption,
+    return figure_entry(target, caption, sources)
+
+
+def figure_entry(target, caption, sources):
+    return {"file": target.relative_to(EXPT.parent).as_posix(), "caption_ko": caption,
             "source_sha256": {f"experiment/{s}": hashlib.sha256((EXPT / s).read_bytes()).hexdigest() for s in sources},
             "figure_sha256": hashlib.sha256(target.read_bytes()).hexdigest()}
 
@@ -112,11 +116,56 @@ def funnel():
     return save(fig, "selection_counts.png", "단계별 후보 수. 단계의 정의와 계산 실패는 counts.csv 및 해당 단계의 판정 파일을 따른다.", [src])
 
 
+def scaffold_coverage():
+    sources = ["data/library_audit.csv","expansion/preprocessing.csv","expansion/summary.json"]
+    base = read(sources[0])
+    extra = read(sources[1]).sort_values("hash_rank")
+    boundary = len(base)
+    assert list(extra.hash_rank) == list(range(boundary+1,boundary+len(extra)+1))
+    seen, cumulative = set(), [0]
+    for rec in pd.concat([base,extra],ignore_index=True).itertuples():
+        if rec.status == "included":
+            assert isinstance(rec.scaffold,str) and rec.scaffold
+            seen.add(rec.scaffold)
+        cumulative.append(len(seen))
+    facts = json.loads((EXPT/sources[2]).read_text(encoding="utf-8"))
+    assert (cumulative[boundary],cumulative[-1]) == (facts["primary_scaffolds"],facts["union_scaffolds"])
+    fig, ax = plt.subplots(figsize=(6.5,3.0),layout="constrained")
+    ax.plot(range(boundary+1), cumulative[:boundary+1],color=BLUE,label="Initial sample",lw=2.2)
+    ax.plot(range(boundary,len(cumulative)), cumulative[boundary:],color=TEAL,label="Expansion",lw=2.2)
+    for x,offset in [(boundary,(6,4)), (len(cumulative)-1,(-34,-18))]:
+        ax.scatter(x,cumulative[x],color=GRAY,s=18)
+        ax.annotate(f"{cumulative[x]:,}",(x,cumulative[x]),xytext=offset,textcoords="offset points")
+    ax.set(xlabel="ChEMBL compounds sampled in fixed hash order", ylabel="Distinct Murcko scaffolds",
+           title="Structural coverage of the two samples")
+    ax.grid(axis="y",alpha=.16)
+    ax.legend(frameon=False,loc="upper left")
+    axes_style(ax)
+    return save(fig,"scaffold_coverage.png",
+                f"원본 표본 추출 순서에 따른 고유 골격 누적 수. 기본 표본의 {cumulative[boundary]:,}개에서 "
+                f"확장 후 {cumulative[-1]:,}개가 되었다. 제외된 구조는 골격 수에 추가하지 않았다.",sources)
+
+
 def structures():
     sources = ["selection/finalists.csv", "properties/predictions.csv"]
     candidates = read(sources[0])[["id", "smiles"]]
     data = candidates.merge(read(sources[1])[["id", "pred_logS", "hERG"]], on="id", validate="1:1")
     assert len(data) == len(candidates)
+    features = []
+    columns = ["id","smiles","formula","scaffold","rings","aromatic_rings","amide_groups",
+               "ether_groups","sulfonamide_groups","halogen_atoms","unassigned_tetrahedral_centers"]
+    for row in data.itertuples():
+        mol = Chem.MolFromSmiles(row.smiles)
+        centers = Chem.FindMolChiralCenters(mol,includeUnassigned=True,useLegacyImplementation=False)
+        features.append([row.id, row.smiles, rdMolDescriptors.CalcMolFormula(mol),
+                         MurckoScaffold.MurckoScaffoldSmiles(mol=mol) or "(acyclic)",
+                         rdMolDescriptors.CalcNumRings(mol),rdMolDescriptors.CalcNumAromaticRings(mol),
+                         Fragments.fr_amide(mol),Fragments.fr_ether(mol),Fragments.fr_sulfonamd(mol),
+                         sum(a.GetAtomicNum() in (9,17,35,53) for a in mol.GetAtoms()),
+                         sum(label=="?" for _,label in centers)])
+    feature_path = "selection/structure_features.csv"
+    pd.DataFrame(features,columns=columns).to_csv(EXPT/feature_path,index=False)
+    sources.append(feature_path)
     if data.empty:
         return None
     fig, axes = plt.subplots(1, len(data), figsize=(2.68*len(data), 2.85), squeeze=False, layout="constrained")
@@ -173,6 +222,11 @@ def main():
                          "axes.edgecolor":"#8997A2","axes.labelcolor":"#26353F","axes.unicode_minus":True})
     rendered = [properties()]
     if (EXPT / "activity/model_card.json").exists(): rendered.append(activity())
+    if (EXPT / "expansion/summary.json").exists(): rendered.append(scaffold_coverage())
+    overlay = EXPT / "docking/redock_overlay.png"
+    if overlay.exists():
+        rendered.append(figure_entry(overlay, "동일한 단백질 좌표계에서 본 NN1 관측 자세와 재도킹 1위 자세. 판정은 3차원 중원자 RMSD를 사용했다.",
+                        ["docking/redock.csv","docking/redock_overlay_points.csv","docking/gnina_protocol.json"]))
     if (EXPT / "selection/counts.csv").exists(): rendered.append(funnel())
     if (EXPT / "selection/finalists.csv").exists():
         rendered.extend([structures(), docking_scatter()])

@@ -1,0 +1,25 @@
+{
+  "pilot_input_sha256": "9e97cf8e86d81cd7574953118ce7b0b3b6803b4dc8bacdde3d57f4e0bc7f5d5f",
+  "receptor_sha256": "4e38f22e972f5033ff38f39c1c129a6e81635b8f0c6e09f9d2ed8bb38f6a5f83",
+  "attempt_history": "experiment/docking/redock_attempts/protocol_decision.md",
+  "engines": {
+    "GNINA": {
+      "redock_rmsd_A": 1.2489,
+      "inputs": 12,
+      "successful": 11,
+      "failed_ids": [
+        "CHEMBL3742157"
+      ],
+      "pilot_ligand_seconds": 3599.4
+    },
+    "AutoDock Vina": {
+      "redock_rmsd_A": 1.6394,
+      "inputs": 12,
+      "successful": 11,
+      "failed_ids": [
+        "CHEMBL3742157"
+      ],
+      "pilot_ligand_seconds": 89.743
+    }
+  }
+}

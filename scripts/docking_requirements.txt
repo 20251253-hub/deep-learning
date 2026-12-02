@@ -1,0 +1,8 @@
+# Python 3.11. GNINA 1.1 and the optional Vina 1.2.7 CLI are external binaries.
+rdkit==2026.9.3
+meeko==0.8.0
+gemmi==0.7.5
+scipy==1.17.1
+numpy==2.4.6
+openbabel-wheel==3.1.1.23
+matplotlib==3.11.2

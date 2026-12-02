@@ -1,0 +1,27 @@
+engine,id,stage,status,elapsed_s
+GNINA,NN1,redock,success,305.864
+GNINA,CHEMBL4909099,pilot,success,394.632
+GNINA,CHEMBL1326069,pilot,success,396.152
+GNINA,CHEMBL3471843,pilot,success,315.276
+GNINA,CHEMBL3273137,pilot,success,298.988
+GNINA,CHEMBL3553649,pilot,success,273.711
+GNINA,CHEMBL1353032,pilot,success,277.903
+GNINA,CHEMBL1569275,pilot,success,368.955
+GNINA,CHEMBL5313816,pilot,success,317.816
+GNINA,CHEMBL3182722,pilot,success,265.315
+GNINA,CHEMBL3742157,pilot,failed,10.951
+GNINA,CHEMBL4920608,pilot,success,322.673
+GNINA,CHEMBL4090922,pilot,success,357.028
+AutoDock Vina,NN1,redock,success,11.696
+AutoDock Vina,CHEMBL4909099,pilot,success,8.053
+AutoDock Vina,CHEMBL1326069,pilot,success,6.771
+AutoDock Vina,CHEMBL3471843,pilot,success,9.314
+AutoDock Vina,CHEMBL3273137,pilot,success,3.041
+AutoDock Vina,CHEMBL3553649,pilot,success,8.173
+AutoDock Vina,CHEMBL1353032,pilot,success,3.671
+AutoDock Vina,CHEMBL1569275,pilot,success,7.181
+AutoDock Vina,CHEMBL5313816,pilot,success,8.363
+AutoDock Vina,CHEMBL3182722,pilot,success,2.315
+AutoDock Vina,CHEMBL3742157,pilot,failed,9.618
+AutoDock Vina,CHEMBL4920608,pilot,success,8.582
+AutoDock Vina,CHEMBL4090922,pilot,success,14.661

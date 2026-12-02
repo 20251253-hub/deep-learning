@@ -1,0 +1,13 @@
+id,status,vina_kcal_mol,pose_sdf,nposes,elapsed_s,error
+CHEMBL4909099,success,-9.561,experiment/docking/vina_poses/CHEMBL4909099.sdf,9,8.053,
+CHEMBL1326069,success,-8.889,experiment/docking/vina_poses/CHEMBL1326069.sdf,9,6.771,
+CHEMBL3471843,success,-8.449,experiment/docking/vina_poses/CHEMBL3471843.sdf,9,9.314,
+CHEMBL3273137,success,-7.089,experiment/docking/vina_poses/CHEMBL3273137.sdf,9,3.041,
+CHEMBL3553649,success,-8.628,experiment/docking/vina_poses/CHEMBL3553649.sdf,9,8.173,
+CHEMBL1353032,success,-8.262,experiment/docking/vina_poses/CHEMBL1353032.sdf,9,3.671,
+CHEMBL1569275,success,-8.274,experiment/docking/vina_poses/CHEMBL1569275.sdf,9,7.181,
+CHEMBL5313816,success,-9.074,experiment/docking/vina_poses/CHEMBL5313816.sdf,9,8.363,
+CHEMBL3182722,success,-8.094,experiment/docking/vina_poses/CHEMBL3182722.sdf,9,2.315,
+CHEMBL3742157,failed,,,0,9.618,RDKit embedding failed
+CHEMBL4920608,success,-9.005,experiment/docking/vina_poses/CHEMBL4920608.sdf,9,8.582,
+CHEMBL4090922,success,-8.532,experiment/docking/vina_poses/CHEMBL4090922.sdf,9,14.661,

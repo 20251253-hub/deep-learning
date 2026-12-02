@@ -1,0 +1,13 @@
+id,input_smiles,formal_charge,n_unassigned_tetrahedral_centres,unassigned_input_atom_indices_1based,embedded_isomeric_smiles
+CHEMBL4909099,N[C@H]1CN(C(=O)Cc2ccc3cccnc3c2)CC12CCC2,0,0,,N[C@H]1CN(C(=O)Cc2ccc3cccnc3c2)CC12CCC2
+CHEMBL1326069,COc1cccc(Oc2ccc3nnc(C(F)(F)F)n3n2)c1,0,0,,COc1cccc(Oc2ccc3nnc(C(F)(F)F)n3n2)c1
+CHEMBL3471843,CN(Cc1ccccn1)C1COC2(CCN(Cc3cccnc3)CC2)C1,0,1,10,CN(Cc1ccccn1)[C@H]1COC2(CCN(Cc3cccnc3)CC2)C1
+CHEMBL3273137,CC1(C)CNCc2cc(O)c(O)cc21,0,0,,CC1(C)CNCc2cc(O)c(O)cc21
+CHEMBL3553649,COCC1CC2(CCN(C(N)=O)CC2)CN1Cc1csc(C)n1,0,1,4,COC[C@H]1CC2(CCN(C(N)=O)CC2)CN1Cc1csc(C)n1
+CHEMBL1353032,CN1CCC2(CC1)CC(NC=O)c1ccccc1O2,0,1,9,CN1CCC2(CC1)C[C@@H](NC=O)c1ccccc1O2
+CHEMBL1569275,COc1cc(S(=O)(=O)NC2CCCCC2)ccc1F,0,0,,COc1cc(S(=O)(=O)NC2CCCCC2)ccc1F
+CHEMBL5313816,O=C(NC1(c2ccc3c(c2)OCCO3)CC1)c1cnn2c1CCC2,0,0,,O=C(NC1(c2ccc3c(c2)OCCO3)CC1)c1cnn2c1CCC2
+CHEMBL3182722,Oc1ccc2c(c1)Cc1ccccc1-2,0,0,,Oc1ccc2c(c1)Cc1ccccc1-2
+CHEMBL3742157,CO[C@@]12OC[C@@H](O)[C@]1(C)CC[C@@H]1C2=C[C@H]2OC(=O)[C@]3(C)[C@H]2[C@]12CC[C@@]3(O)OC2,0,0,,
+CHEMBL4920608,O=S(=O)(CCc1cccc(F)c1)N1CCC[C@H]1c1ncccn1,0,0,,O=S(=O)(CCc1cccc(F)c1)N1CCC[C@H]1c1ncccn1
+CHEMBL4090922,COc1cnc2c(c1)C(=O)c1c-2n(CCCN2CCNCC2)c(=O)c2cc(Cl)ccc12,0,0,,COc1cnc2c(c1)C(=O)c1c-2n(CCCN2CCNCC2)c(=O)c2cc(Cl)ccc12

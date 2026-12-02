@@ -9,6 +9,11 @@ primary_pilot,selection/pilot.csv,12,hERG,hERG >= 0.5,4,8
 primary_pilot,selection/pilot.csv,12,low_HIA,HIA_Hou < 0.5,0,12
 primary_pilot,selection/pilot.csv,12,either_flag,hERG >= 0.5 OR HIA_Hou < 0.5,4,8
 primary_pilot,selection/pilot.csv,12,both_flags,hERG >= 0.5 AND HIA_Hou < 0.5,0,12
+primary_finalists,selection/finalists.csv,3,reference,No additional flag restriction,0,3
+primary_finalists,selection/finalists.csv,3,hERG,hERG >= 0.5,2,1
+primary_finalists,selection/finalists.csv,3,low_HIA,HIA_Hou < 0.5,0,3
+primary_finalists,selection/finalists.csv,3,either_flag,hERG >= 0.5 OR HIA_Hou < 0.5,2,1
+primary_finalists,selection/finalists.csv,3,both_flags,hERG >= 0.5 AND HIA_Hou < 0.5,0,3
 expansion_property_eligible,expansion/predictions.csv,925,reference,No additional flag restriction,0,925
 expansion_property_eligible,expansion/predictions.csv,925,hERG,hERG >= 0.5,326,599
 expansion_property_eligible,expansion/predictions.csv,925,low_HIA,HIA_Hou < 0.5,27,898

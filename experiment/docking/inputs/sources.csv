@@ -1,0 +1,6 @@
+file,source,sha256
+2ILT.cif,https://files.rcsb.org/download/2ILT.cif,659a51cf1ea5192452ff1e720dfa5ba52a44f9a3abc3d4902f3a36d8f4f93441
+2ILT.pdb,https://files.rcsb.org/download/2ILT.pdb,f3c9a7d12718944d7c9774b850d72d1a6701cf73e4fc3ddbf1b77cdf0e960421
+NN1_observed.sdf,https://models.rcsb.org/v1/2ilt/ligand?auth_asym_id=A&auth_seq_id=902&encoding=sdf,0042ef56694d81ee1e01af548a02ca3ce66428a4decb08f4863fe2c5001d9df9
+NAP_observed.sdf,https://models.rcsb.org/v1/2ilt/ligand?auth_asym_id=A&auth_seq_id=901&encoding=sdf,c72ca715823a8242f92ffaaed7d0dd4f19a5aa92c5095b4057d2766c6d87fa67
+NN1_ideal.sdf,https://files.rcsb.org/ligands/download/NN1_ideal.sdf,d925ecdbe23241732b60ac275fab2e3511bccb42c620994e9840c0019c4f9cd3

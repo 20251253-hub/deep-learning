@@ -22,6 +22,16 @@ Upstage API를 사용하는 환경에서는 `python scripts/solar_report.py`가 
 | 후보 표준화, 알려진 표적 화합물 제외 | `python scripts/library_prepare.py --known experiment/data/activity_known_structures.csv` |
 | 후보 예측과 모델 검산 | `python scripts/activity_model.py predict` → `python scripts/activity_verify.py`. 용해도·ADMET은 `python scripts/properties_predict.py` |
 | 도킹 목록 | `python scripts/selection.py pilot`. 선택 규칙은 `experiment/selection/rules.json`, 계산 환경과 포켓은 `experiment/docking/` |
-| 최종 판정과 도판 | `python scripts/selection.py final` → `python scripts/figures.py` → `python scripts/report_evidence.py` |
+| 최종 판정과 도판 | `python scripts/selection.py final` → `python scripts/properties_sensitivity.py` → `python scripts/figures.py` → `python scripts/report_evidence.py` |
 
 훈련 원자료는 `experiment/data/activity_source/`에, 기준 구조와 리간드 출처는 `experiment/docking/inputs/`에 보존한다. W13 자료에서 추출한 ChEMBL 37 표본의 ID와 원본 SMILES, 표본 선택 규칙과 해시는 `experiment/data/library_sample.csv`, `experiment/data/library_source.json`에 있다. 공개 데이터 출처는 [ChEMBL 37](https://ftp.ebi.ac.uk/pub/databases/chembl/ChEMBLdb/releases/chembl_37/)과 [PDB 2ILT](https://www.rcsb.org/structure/2ILT)다.
+
+## 두 표본의 차이
+
+기본 표본은 고정 해시 순위 1~512번이다. 최종 후보는 이 표본에서 사전에 고른 12개의 GNINA 결과와 `experiment/selection/rules.json`으로 결정한다. 추가 표본은 같은 배포 파일의 513~4,096번이다. 추가 데이터의 계산 요약과 `proposed_batch.csv`는 도킹 전 상태를 보존한다. 후속 실제 계산은 `experiment/expansion/docking/scores.csv`에서 확인한다. 두 실험은 같은 포켓과 CNN을 사용하고 후보 명단과 결과 경로는 별도로 유지한다.
+
+## 도킹 재검산과 재실행
+
+예측값과 자세 파일은 저장소에 포함돼 있다. 저장된 분자 자세를 다시 읽고 RMSD·ID·입체화학을 검산하려면 `scripts/docking_requirements.txt` 환경에서 `python scripts/docking_verify.py`를 실행한다. 추가 표본에는 `--run-dir experiment/expansion/docking --candidates experiment/expansion/proposed_batch.csv`를 붙인다.
+
+GNINA를 다시 실행할 때는 같은 버전의 실행 파일을 PATH에 두고 `python scripts/docking_gnina.py redock --binary gnina --retain-site-water`로 기준 리간드를 확인한다. 같은 인수로 `redock`을 `pilot`로 바꾸면 후보를 계산한다. 동일한 검증 이력이 있는 자세는 재사용한다. 도킹 버전·수용체 해시·실행 시간을 원자료와 대조한다. 건조 포켓과 결정수를 보존한 포켓의 검증 시도는 `experiment/docking/redock_attempts/`에 기록했다.

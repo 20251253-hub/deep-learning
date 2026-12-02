@@ -1,0 +1,21 @@
+{
+  "version": "gnina v1.1 master:e4cb380+   Built Dec 18 2023.",
+  "seed": 20261203,
+  "size_A": 22,
+  "center_A": [
+    64.85637931034483,
+    102.90917241379312,
+    46.06541379310344
+  ],
+  "receptor_sha256": "4e38f22e972f5033ff38f39c1c129a6e81635b8f0c6e09f9d2ed8bb38f6a5f83",
+  "exhaustiveness": 4,
+  "cpu": 4,
+  "gpu": false,
+  "num_modes": 5,
+  "cnn": "crossdock_default2018",
+  "cnn_scoring": "rescore",
+  "pose_sort_order": "CNNscore",
+  "representative_pose": "rank 1",
+  "rmsd_threshold_A": 2.0,
+  "site_water": "HOH A1010, rigid oxygen OA"
+}

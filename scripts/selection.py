@@ -96,6 +96,9 @@ def pilot():
 
 
 def final():
+    verification = json.loads((E / "docking/verification.json").read_text(encoding="utf-8"))
+    if verification["pilot_input_sha256"] != hashlib.sha256((OUT / "pilot.csv").read_bytes()).hexdigest():
+        raise ValueError("GNINA verification belongs to different pilot input")
     pilot_rows = by_id(OUT / "pilot.csv")
     redock = rows(E / "docking/redock.csv")
     if (len(redock) != 1 or redock[0]["engine"].upper() != "GNINA"
@@ -104,6 +107,9 @@ def final():
     scores = by_id(E / "docking/scores.csv")
     if scores.keys() != pilot_rows.keys():
         raise ValueError("Incomplete GNINA score audit")
+    measured = verification["engines"]["GNINA"]
+    if measured["inputs"] != len(scores) or measured["successful"] != sum(r["status"]=="success" for r in scores.values()):
+        raise ValueError("GNINA verification and scores disagree")
     eligible = []
     for cid, score in scores.items():
         if score["engine"].upper() != "GNINA" or score["status"] not in {"success","failed","failure"}:

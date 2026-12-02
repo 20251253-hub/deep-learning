@@ -1,0 +1,2 @@
+id,status,vina_kcal_mol,pose_sdf,nposes,elapsed_s,error,top1_symmetry_rmsd_A,threshold_A,pass
+NN1,success,-10.607,experiment/docking/vina_poses/NN1.sdf,9,11.696,,1.6394,2.0,1

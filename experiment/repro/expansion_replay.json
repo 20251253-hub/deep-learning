@@ -1,0 +1,98 @@
+{
+  "status": "passed",
+  "git_commit": "077bd88fe2753e4fe25c976fbea76d8c0dd82de5",
+  "started_utc": "2026-12-02T16:57:05.305519+00:00",
+  "completed_utc": "2026-12-02T16:57:55.611290+00:00",
+  "runtime_seconds": 49.51,
+  "method": "Detached local clone at pinned commit, transferred all eight deposited output files into scratch before replay, then ran expansion_screen.py and expansion_verify.py with local model weights; Python external socket connections and DNS blocked.",
+  "scope": "Starts with deposited hash ranks 513-4096 and curated primary model/data files. No redownload of the ChEMBL archive and no candidate docking.",
+  "environment": "Existing pinned local Python 3.11 properties environment on same machine",
+  "numeric_comparison": {
+    "rtol": 1e-06,
+    "atol": 1e-07,
+    "all_tables_passed": true
+  },
+  "tables": {
+    "preprocessing.csv": {
+      "rows": 3584,
+      "columns": 7,
+      "identical_ids_and_order": true,
+      "sha256_deposited": "a7895599e67f3779addbefc58141230efb8ac66bdf6d0b7109ace25f763f808f",
+      "sha256_recomputed": "a7895599e67f3779addbefc58141230efb8ac66bdf6d0b7109ace25f763f808f",
+      "max_absolute_numeric_difference": 0.0
+    },
+    "library.csv": {
+      "rows": 3576,
+      "columns": 4,
+      "identical_ids_and_order": true,
+      "sha256_deposited": "0bb65a6438a93c1ddb36bcabe3b09f1e05063f032e43c880030f7d1544692225",
+      "sha256_recomputed": "0bb65a6438a93c1ddb36bcabe3b09f1e05063f032e43c880030f7d1544692225",
+      "max_absolute_numeric_difference": 0.0
+    },
+    "predictions.csv": {
+      "rows": 3576,
+      "columns": 27,
+      "identical_ids_and_order": true,
+      "sha256_deposited": "b466b902cb9b1f68942b5aa23f80bade9a9993be9ed277343a5c3b86cb775d0b",
+      "sha256_recomputed": "b466b902cb9b1f68942b5aa23f80bade9a9993be9ed277343a5c3b86cb775d0b",
+      "max_absolute_numeric_difference": 0.0
+    },
+    "admet_all.csv": {
+      "rows": 3576,
+      "columns": 42,
+      "identical_ids_and_order": true,
+      "sha256_deposited": "7281596f6408290b4ea3dc3d4f2e52d38395cd4114dd93c2651b5462e4c42177",
+      "sha256_recomputed": "7281596f6408290b4ea3dc3d4f2e52d38395cd4114dd93c2651b5462e4c42177",
+      "max_absolute_numeric_difference": 0.0
+    },
+    "prediction_failures.csv": {
+      "rows": 0,
+      "columns": 2,
+      "identical_ids_and_order": true,
+      "sha256_deposited": "c0dd265ece8d5418edecdedf94baf6a8845dc0321301f9f7dd65624c88d75c6b",
+      "sha256_recomputed": "c0dd265ece8d5418edecdedf94baf6a8845dc0321301f9f7dd65624c88d75c6b",
+      "max_absolute_numeric_difference": 0.0
+    },
+    "proposed_batch.csv": {
+      "rows": 12,
+      "columns": 29,
+      "identical_ids_and_order": true,
+      "sha256_deposited": "8848aa8affe6ea26535aeb8cfe2680b25158520e73c551fc5507b558284f8dff",
+      "sha256_recomputed": "8848aa8affe6ea26535aeb8cfe2680b25158520e73c551fc5507b558284f8dff",
+      "max_absolute_numeric_difference": 0.0
+    }
+  },
+  "json_metadata": {
+    "summary.json": {
+      "sha256_deposited": "451a8d5e57387f9f2715d6793aa13e3d06cf6e6ed0c689b49732b81867b4baaa",
+      "sha256_recomputed": "451a8d5e57387f9f2715d6793aa13e3d06cf6e6ed0c689b49732b81867b4baaa"
+    },
+    "verification.json": {
+      "sha256_deposited": "828fb3f1c64f5ea2fc4807baf4738bff54d0646b6128d77c4edc863f0329d84b",
+      "sha256_recomputed": "828fb3f1c64f5ea2fc4807baf4738bff54d0646b6128d77c4edc863f0329d84b"
+    }
+  },
+  "selection_counts": {
+    "priority": 6,
+    "exploration": 6
+  },
+  "ordered_ids": [
+    "CHEMBL2133406",
+    "CHEMBL1881668",
+    "CHEMBL1624357",
+    "CHEMBL5027355",
+    "CHEMBL3900974",
+    "CHEMBL9298",
+    "CHEMBL479545",
+    "CHEMBL3099565",
+    "CHEMBL4787335",
+    "CHEMBL5073476",
+    "CHEMBL4572292",
+    "CHEMBL4177512"
+  ],
+  "raw_sampled": 3584,
+  "scored": 3576,
+  "failed": 0,
+  "new_scaffolds": 3260,
+  "all_eight_outputs_byte_identical": true
+}
