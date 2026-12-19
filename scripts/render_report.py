@@ -88,6 +88,28 @@ def styles():
     return "".join(out) + "</w:styles>"
 
 
+def column_widths(headers, rows, total=9450, floor_width=620):
+    """Share a table's width out by each column's median cell length.
+
+    Equal division gives a one-word column the same room as a column of
+    sentences. The median divides rather than the mean because a single long
+    cell drags a mean upward and starves every other column.
+    """
+    columns = len(headers)
+    if total - floor_width*columns <= 0:
+        even = total//columns
+        return [even]*(columns-1) + [total - even*(columns-1)]
+    weights = []
+    for index in range(columns):
+        lengths = sorted(len(str(row[index])) for row in (headers, *rows)
+                         if isinstance(row, list) and len(row) == columns)
+        weights.append(max(lengths[len(lengths)//2] if lengths else 1, 1))
+    budget, mass = total - floor_width*columns, sum(weights)
+    widths = [floor_width + round(budget*weight/mass) for weight in weights]
+    widths[-1] += total - sum(widths)
+    return widths
+
+
 def render(payload, root, output, page_check=False):
     fields(payload, ("title","summary","sections"), ("sources",))
     sections = items(payload, "sections", True)
@@ -147,20 +169,21 @@ def render(payload, root, output, page_check=False):
         if not headers or not rows:
             raise ValueError("Tables require column headings and at least one data row")
         body.append(paragraph(tab["caption"], "Caption"))
-        width = 9450 // len(headers)
+        widths = column_widths(headers, rows)
         borders = "".join(f'<w:{side} w:val="single" w:sz="4" w:color="BED0D7"/>' for side in
                           ("top","left","bottom","right","insideH","insideV"))
         body.append('<w:tbl><w:tblPr><w:tblW w:w="9450" w:type="dxa"/><w:tblBorders>'+borders+
-                    '</w:tblBorders></w:tblPr><w:tblGrid>'+f'<w:gridCol w:w="{width}"/>'*len(headers)+'</w:tblGrid>')
+                    '</w:tblBorders></w:tblPr><w:tblGrid>'
+                    + "".join(f'<w:gridCol w:w="{w}"/>' for w in widths) + '</w:tblGrid>')
         for idx, row in enumerate([headers,*rows]):
             if not isinstance(row,list) or len(row)!=len(headers):
                 raise ValueError("Table row width differs from its headers")
             body.append('<w:tr><w:trPr><w:cantSplit/>'+('<w:tblHeader/>' if idx==0 else '')+'</w:trPr>')
-            for value in row:
+            for column, value in enumerate(row):
                 if type(value) not in (str,int,float) or isinstance(value,float) and not math.isfinite(value):
                     raise ValueError("Table cells must be strings or finite numbers")
                 shade = '<w:shd w:val="clear" w:fill="E4EFF0"/>' if idx==0 else ''
-                body.append(f'<w:tc><w:tcPr><w:tcW w:w="{width}" w:type="dxa"/>{shade}</w:tcPr>'
+                body.append(f'<w:tc><w:tcPr><w:tcW w:w="{widths[column]}" w:type="dxa"/>{shade}</w:tcPr>'
                             '<w:p>'+ (text_run(str(value), '<w:b/>' if idx==0 else '') if str(value).strip() else '')
                             +'</w:p></w:tc>')
             body.append('</w:tr>')
