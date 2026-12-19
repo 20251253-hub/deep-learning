@@ -12,7 +12,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from render_report import column_widths, render
+import render_report
+from render_report import column_widths, image_size, render
 
 TOTAL = 9450
 
@@ -72,6 +73,53 @@ def test_document_keeps_11pt_and_carries_widths():
         grid = [int(w) for w in re.findall(r'<w:gridCol w:w="(\d+)"/>', document)]
         check(grid == column_widths(headers, rows), f"the grid must carry the computed widths: {grid}")
         check(len(set(grid)) > 1, f"the table must not fall back to equal columns: {grid}")
+
+
+def test_figures_measure_without_pillow():
+    """The grading machine had no Pillow; rendering must not depend on it."""
+    root = Path(__file__).resolve().parent.parent
+    index = root / "experiment" / "figures" / "index.json"
+    if not index.exists():
+        print("SKIP test_figures_measure_without_pillow (no figure index)")
+        return
+    entries = json.loads(index.read_text(encoding="utf-8"))
+    for entry in entries:
+        path = root / entry["file"]
+        if not path.exists():
+            continue
+        width, height, fmt = image_size(path)
+        check(fmt == "PNG", f"registered figures are PNG: {path.name} read as {fmt}")
+        check(width > 0 and height > 0, f"figure has no size: {path.name}")
+        if render_report.Image is not None:
+            with render_report.Image.open(path) as handle:
+                check(handle.size == (width, height),
+                      f"header size disagrees with Pillow for {path.name}: "
+                      f"{(width, height)} vs {handle.size}")
+    print(f"  measured {len(entries)} figures from their headers")
+
+
+def test_render_matches_with_and_without_pillow():
+    root = Path(__file__).resolve().parent.parent
+    figure = root / "experiment" / "figures" / "selection_counts.png"
+    if not figure.exists():
+        print("SKIP test_render_matches_with_and_without_pillow (no figure)")
+        return
+    payload = {"title": "그림 점검", "summary": "Pillow 유무와 무관하게 같은 문서가 나와야 한다.",
+               "sections": [{"heading": "그림", "paragraphs": ["본문."],
+                             "figures": [{"path": "experiment/figures/selection_counts.png",
+                                          "caption": "단계별 후보 수"}]}]}
+    saved = render_report.Image
+    with tempfile.TemporaryDirectory() as tmp:
+        first, second = Path(tmp) / "a.docx", Path(tmp) / "b.docx"
+        render(payload, root, first.resolve())
+        try:
+            render_report.Image = None
+            render(payload, root, second.resolve())
+        finally:
+            render_report.Image = saved
+        one = zipfile.ZipFile(first).read("word/document.xml")
+        two = zipfile.ZipFile(second).read("word/document.xml")
+        check(one == two, "the document differs when Pillow is absent")
 
 
 def main():

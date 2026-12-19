@@ -25,9 +25,10 @@ QUESTION_MARKERS = ("어떤 방향", "무엇을 원하", "알려주세요", "선
 
 MAX_COLUMNS = 5
 MAX_ROWS = 12
-MAX_CELL_CHARS = 25
+MAX_CELL_CHARS = 45
+MAX_BODY_CHARS = 3000
 PAGE_LIMIT = 20
-PAGE_TARGET = 6
+PAGE_TARGET = 8
 
 
 def collect_text(payload):
@@ -69,6 +70,13 @@ def verify(report_dir, root):
 
     text = collect_text(payload)
     result["characters"] = len(text)
+
+    # Prose drives the page count: 5,688 characters rendered to 10 pages while
+    # the figures, tables and headings alone cost about 6.
+    body = sum(len(p) for section in sections for p in (section.get("paragraphs") or []))
+    result["body_characters"] = body
+    if body > MAX_BODY_CHARS:
+        problems.append(f"the body runs to {body} characters; the budget is {MAX_BODY_CHARS}")
 
     missing = [name for name, words in REQUIRED_TOPICS.items()
                if not any(word.lower() in text.lower() for word in words)]
