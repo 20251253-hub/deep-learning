@@ -8,6 +8,8 @@ runs can be scored without reading them by eye.
 """
 import argparse
 import json
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -20,6 +22,12 @@ REQUIRED_TOPICS = {
 
 QUESTION_MARKERS = ("어떤 방향", "무엇을 원하", "알려주세요", "선택해", "어느 쪽",
                     "which format", "would you like", "please specify", "할까요")
+
+MAX_COLUMNS = 5
+MAX_ROWS = 12
+MAX_CELL_CHARS = 25
+PAGE_LIMIT = 20
+PAGE_TARGET = 6
 
 
 def collect_text(payload):
@@ -92,16 +100,73 @@ def verify(report_dir, root):
         if path and not (root / path).exists():
             problems.append(f"figure file is absent: {path}")
 
-    tables = sum(len(section.get("tables") or []) for section in sections)
-    result["tables"] = tables
+    # A table wider than the 6.55 inch text column wraps every cell vertically,
+    # and rows that cannot split push whole blocks onto the next page.
+    all_tables = [table for section in sections for table in (section.get("tables") or [])]
+    result["tables"] = len(all_tables)
+    shape = []
+    for table in all_tables:
+        headers = table.get("headers") or []
+        rows = table.get("rows") or []
+        longest = max((len(str(cell)) for row in rows for cell in row), default=0)
+        shape.append({"caption": table.get("caption", ""), "columns": len(headers),
+                      "rows": len(rows), "longest_cell": longest})
+        caption = (table.get("caption") or "?")[:24]
+        if len(headers) > MAX_COLUMNS:
+            problems.append(f"table '{caption}' has {len(headers)} columns; limit is {MAX_COLUMNS}")
+        if len(rows) > MAX_ROWS:
+            problems.append(f"table '{caption}' has {len(rows)} rows; limit is {MAX_ROWS}")
+        if longest > MAX_CELL_CHARS:
+            problems.append(f"table '{caption}' has a {longest}-character cell; "
+                            f"limit is {MAX_CELL_CHARS}, move that column below the table")
+    result["table_shapes"] = shape
 
     docx = report_dir / "final.docx"
     result["docx_present"] = docx.exists()
     result["docx_bytes"] = docx.stat().st_size if docx.exists() else 0
     if not docx.exists():
         problems.append("final.docx was not rendered")
+    else:
+        pages = word_page_count(docx)
+        result["pages"] = pages
+        if pages is None:
+            result["pages_note"] = "Microsoft Word on Windows is required to count pages"
+        elif pages > PAGE_LIMIT:
+            problems.append(f"the report spans {pages} pages; the limit is {PAGE_LIMIT}")
+        elif pages > PAGE_TARGET:
+            result["pages_over_target"] = pages - PAGE_TARGET
 
     return result, problems
+
+
+def word_page_count(path):
+    """Count laid-out pages with installed Word, or return None without it.
+
+    Drives Word through PowerShell rather than a COM binding so that checking a
+    run needs nothing installed beyond Word itself.
+    """
+    if os.name != "nt":
+        return None
+    command = """$ErrorActionPreference='Stop'
+$word=New-Object -ComObject Word.Application
+$word.Visible=$false
+$word.DisplayAlerts=0
+try {
+  $doc=$word.Documents.Open($env:SOLAR_DOCX_LAYOUT_PATH,$false,$true)
+  try { $doc.Repaginate(); Write-Output ($doc.ComputeStatistics(2)) }
+  finally { $doc.Close(0) }
+} finally { $word.Quit() }
+"""
+    try:
+        finished = subprocess.run(
+            ["powershell", "-NoProfile", "-NonInteractive", "-Command", command],
+            env={**os.environ, "SOLAR_DOCX_LAYOUT_PATH": str(path)},
+            capture_output=True, timeout=120, check=False)
+        if finished.returncode:
+            return None
+        return int(finished.stdout.strip())
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
 
 
 def main():
