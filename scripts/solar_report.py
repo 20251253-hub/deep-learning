@@ -50,7 +50,8 @@ def main():
     except (OSError, ValueError, KeyError) as error:
         sys.exit(f"Report preflight: {error}")
     request_body = encode({"model":MODEL, "messages":messages, "temperature":0,
-                           "max_tokens":7000, "response_format":{"type":"json_object"}})
+                           "reasoning_effort":"high", "max_tokens":32000,
+                           "response_format":{"type":"json_object"}})
     in_hash = hashlib.sha256(request_body).hexdigest()
     if not args.generate:
         print(f"Offline preflight passed. Model {MODEL}. Prompt SHA256 {in_hash}.")
@@ -65,6 +66,11 @@ def main():
                   "Content-Type":"application/json", "User-Agent":"W13-IIH-screening"})
     with urlopen(req, timeout=240) as response:
         result = json.load(response)
+    # Preserve the raw response before validating. A rejected request costs an
+    # account-wide rate-limit slot, so a failed check must not discard the reply.
+    out.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    (out / f"solar_raw_response_{stamp}.json").write_bytes(encode(result))
     actual = result.get("model","")
     if actual not in {MODEL,"solar-pro4-260806","solar-pro-4","solar-pro4"}:
         raise ValueError(f"Unexpected reported model {actual!r}")
@@ -75,7 +81,6 @@ def main():
     doc = json.loads(content)
     if not (isinstance(doc.get("title"),str) and isinstance(doc.get("summary"),str) and doc.get("sections")):
         raise ValueError("Report does not have the renderer's required fields")
-    out.mkdir(parents=True, exist_ok=True)
     output = out / "solar_report.json"
     with output.open("xb") as f:
         f.write(content.encode("utf-8"))
