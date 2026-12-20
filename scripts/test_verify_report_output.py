@@ -19,6 +19,12 @@ import verify_report_output as checker
 ROOT = Path(__file__).resolve().parent.parent
 
 
+def registered_figures():
+    """The figures the report is expected to carry, as the index lists them."""
+    index = ROOT / "experiment" / "figures" / "index.json"
+    return [entry["file"] for entry in json.loads(index.read_text(encoding="utf-8"))]
+
+
 def good_report():
     """A report that satisfies the contract, used as the base for each case."""
     return {
@@ -37,9 +43,9 @@ def good_report():
                          "sources": ["experiment/activity/metrics.csv"]}]},
             {"heading": "최종 후보 구조",
              "paragraphs": ["CHEMBL4909099의 골격을 설명한다."],
-             "figures": [{"path": "experiment/figures/finalist_structures.png",
-                          "caption": "최종 후보의 구조",
-                          "sources": ["experiment/selection/finalists.csv"]}]},
+             "figures": [{"path": path, "caption": f"근거 그림 {number}",
+                          "sources": ["experiment/selection/finalists.csv"]}
+                         for number, path in enumerate(registered_figures(), 1)]},
             {"heading": "탐색 범위 확장",
              "paragraphs": ["추가 표본으로 탐색 범위를 넓혔다."]},
         ],
@@ -115,6 +121,13 @@ def test_question_to_the_reader_is_caught():
     payload = good_report()
     payload["sections"][0]["paragraphs"].append("어떤 방향으로 작성할까요?")
     fails_with(payload, "question")
+
+
+def test_dropping_a_registered_figure_is_caught():
+    """Shortening the report must not come out of the figures."""
+    payload = good_report()
+    payload["sections"][2]["figures"] = []
+    fails_with(payload, "left out of the report")
 
 
 def test_unregistered_figure_is_caught():

@@ -136,6 +136,13 @@ def verify(report_dir, root):
                                 f"runs to {len(caption)} characters; keep it under "
                                 f"{MAX_CAPTION_CHARS} and move the explanation into the text")
     result["figures_used"] = len(used)
+    # Every rendered figure is evidence that was computed for the report, and
+    # the figures are marked. Dropping one is not a way to save a page.
+    unused = sorted(registered - set(used))
+    result["figures_unused"] = unused
+    if unused:
+        problems.append("registered figures left out of the report: "
+                        + ", ".join(Path(p).name for p in unused))
     unknown = [p for p in used if p not in registered]
     result["figures_unregistered"] = unknown
     if unknown:
