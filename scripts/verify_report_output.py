@@ -705,8 +705,10 @@ def verify(report_dir, root):
 
     # Numbers are written in digits everywhere else; one run spelled 3,584 out
     # in Korean words, in a table cell as well as in the prose.
-    spelled = re.findall(r"[일이삼사오육칠팔구십백]{2,}[천만][일이삼사오육칠팔구십백]{2,}",
-                         text)
+    # 삼천오백팔십사. One syllable may stand before 천, so a count of digits
+    # before it caught nothing; length and a 천 or 만 inside it are enough.
+    spelled = [run for run in re.findall(r"[일이삼사오육칠팔구십백천만]{4,}", text)
+               if "천" in run or "만" in run]
     if spelled:
         problems.append("a count is spelled out in words where every other "
                         "number is in digits: " + ", ".join(sorted(set(spelled))[:3]))
