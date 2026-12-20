@@ -9,6 +9,7 @@ runs can be scored without reading them by eye.
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -34,9 +35,12 @@ REQUIRED_MODELS = {
     "Vina": ("vina",),
 }
 
-# English that earlier drafts left in Korean tables.
-ENGLISH_LEFTOVERS = ("flagged", "passed", "failed", "remaining", "threshold",
-                     "status", "scenario", "count")
+# Ordinary English words earlier drafts left sitting in Korean sentences and
+# table cells. Model names, units and identifiers are not listed: those belong
+# in the report as they are.
+ENGLISH_LEFTOVERS = ("exploration", "analysis", "results", "summary", "discussion",
+                     "conclusion", "overview", "methods", "flagged", "passed",
+                     "failed", "remaining", "threshold", "status", "scenario", "count")
 
 MAX_COLUMNS = 5
 MAX_ROWS = 12
@@ -46,7 +50,12 @@ PAGE_LIMIT = 20
 PAGE_TARGET = 8
 
 
-def collect_text(payload):
+def collect_text(payload, skip=()):
+    """Gather the report's strings, optionally dropping whole keys.
+
+    Citations are repository paths such as experiment/expansion/summary.json.
+    They are English by nature, so checks on the Korean prose skip them.
+    """
     out = []
 
     def walk(node):
@@ -56,8 +65,9 @@ def collect_text(payload):
             for item in node:
                 walk(item)
         elif isinstance(node, dict):
-            for value in node.values():
-                walk(value)
+            for key, value in node.items():
+                if key not in skip:
+                    walk(value)
 
     walk(payload)
     return "\n".join(out)
@@ -84,6 +94,7 @@ def verify(report_dir, root):
     result["sections"] = len(sections)
 
     text = collect_text(payload)
+    prose = collect_text(payload, skip=("sources", "path"))
     result["characters"] = len(text)
 
     # Prose drives the page count: 5,688 characters rendered to 10 pages while
@@ -144,17 +155,20 @@ def verify(report_dir, root):
                             f"limit is {MAX_CELL_CHARS}, move that column below the table")
     result["table_shapes"] = shape
 
-    lowered = text.lower()
+    # Judge against the prose: a model named only inside a cited file path was
+    # not actually reported on.
+    lowered = prose.lower()
     absent = [name for name, aliases in REQUIRED_MODELS.items()
               if not any(alias in lowered for alias in aliases)]
     result["models_absent"] = absent
     if absent:
         problems.append(f"models that were run are missing from the report: {', '.join(absent)}")
 
-    cells = " ".join(str(cell) for table in all_tables
-                     for row in [table.get("headers") or [], *(table.get("rows") or [])]
-                     for cell in row).lower()
-    result["english_in_tables"] = [word for word in ENGLISH_LEFTOVERS if word in cells]
+    leftovers = sorted({word for word in ENGLISH_LEFTOVERS
+                        if re.search(rf"\b{word}\b", prose.lower())})
+    result["english_left_in"] = leftovers
+    if leftovers:
+        problems.append("English left in the Korean report: " + ", ".join(leftovers))
 
     docx = report_dir / "final.docx"
     result["docx_present"] = docx.exists()
