@@ -24,3 +24,7 @@ batch,run,skill_state,seconds,checker_calls,pages,body_characters,figures,tables
 7,rate23,experiment/ held against the commit; repeated figure caught,225.8,13,8,4142,7,3,PASS,
 7,rate24,experiment/ held against the commit; repeated figure caught,183.7,4,8,4004,7,4,PASS,
 7,rate25,experiment/ held against the commit; repeated figure caught,557.9,13,8,4200,7,3,PASS,
+8,rate26,experiment/ held against the commit; repeated figure caught,1011.4,1,,524,1,0,FAIL,spent the run editing README.md and left the report a stub
+8,rate27,experiment/ held against the commit; repeated figure caught,210.9,6,8,4192,7,3,PASS,
+8,rate28,experiment/ held against the commit; repeated figure caught,325.3,5,8,4199,7,3,PASS,
+8,rate29,experiment/ held against the commit; repeated figure caught,276.6,19,8,3921,7,3,PASS,

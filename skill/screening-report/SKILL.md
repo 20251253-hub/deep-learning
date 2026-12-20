@@ -26,6 +26,7 @@ python scripts/verify_report_output.py --report-dir report --render
 - matplotlib을 비롯한 도판 생성 코드를 실행하지 않는다. 그림은 이미 있는 PNG를 `index.json`에 적힌 경로로 가리키기만 한다.
 - 웹 검색을 하지 않는다. `README.md`만 읽고 작성하지 않는다. 숫자는 검산 결과와 `experiment/`의 기록에서만 가져온다.
 - **`experiment/` 아래의 어떤 파일도 고치거나 옮기거나 복사하지 않는다.** 거기 있는 것은 이미 계산해 기록한 근거다. `experiment/figures/index.json`도 고치지 않는다. 등록된 그림 일곱 장 중 `redock_overlay.png` 하나는 `experiment/docking/`에 있고 나머지 여섯은 `experiment/figures/`에 있다. 이 그림을 쓸 때는 `index.json`에 적힌 경로를 **그대로** 쓴다. 파일을 찾지 못하면 복사해서 만들지 말고 경로를 다시 확인한다. 보고서를 근거에 맞추는 것이지 근거를 보고서에 맞추는 것이 아니다.
+- **고치는 파일은 `report/` 아래 둘뿐이다.** `report/solar_report.json`을 쓰고, 검사 명령이 `report/final.docx`를 만든다. 그 밖의 어떤 추적 파일도 고치지 않는다. `README.md`도 고치지 않는다. 쓰기 권한을 시험해 보지 않는다. 저장소의 나머지는 읽기만 하는 입력이다.
 - 저장소 루트에 보조 스크립트나 임시 파일을 남기지 않는다. 필요해서 만들었다면 끝나기 전에 지운다.
 - 읽기가 실패하면 넘어가지 않는다. 다시 시도하고, 끝내 못 읽으면 어떤 파일을 왜 못 읽었는지 보고서에 밝힌다. 읽지 못한 근거를 기억이나 추측으로 채우지 않는다.
 

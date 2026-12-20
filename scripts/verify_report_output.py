@@ -110,23 +110,32 @@ PAGE_LIMIT = 20
 PAGE_TARGET = 8
 
 
-def evidence_touched(root):
-    """Files under experiment/ that differ from the commit, or None if unknown.
+def repository_touched(root):
+    """Tracked files outside report/ that differ from the commit, or None.
 
-    A run could not find redock_overlay.png under experiment/figures/, where the
-    other six live, so it copied the file there and repointed index.json at the
-    copy. The registry is the record of what was computed; the report is written
-    from it, not the other way round.
+    Two runs went outside. One could not find redock_overlay.png under
+    experiment/figures/, where the other six live, so it copied the file there
+    and repointed index.json at the copy. Another spent its turn appending
+    "테스트" to the README's title — its log reads "README.md의 짧은 부분을
+    편집해봅니다" — and left a report of five hundred characters with no tables.
+    Everything but report/ is input to the writing, not output of it.
     """
     try:
-        done = subprocess.run(["git", "status", "--porcelain", "--", "experiment"],
+        done = subprocess.run(["git", "status", "--porcelain"],
                               cwd=root, capture_output=True, text=True, timeout=60)
     except (OSError, subprocess.SubprocessError):
         return None
     if done.returncode != 0:
         return None
-    return sorted(line[3:].strip().strip('"') for line in done.stdout.splitlines()
-                  if line.strip())
+    touched = []
+    for line in done.stdout.splitlines():
+        if not line.strip():
+            continue
+        state, path = line[:2], line[3:].strip().strip('"')
+        if path.startswith("report/") or state == "??":
+            continue  # The report is the output; untracked files are not edits.
+        touched.append(path)
+    return sorted(touched)
 
 
 def elapsed_totals(root):
@@ -259,15 +268,14 @@ def verify(report_dir, root):
     if unused:
         problems.append("registered figures left out of the report: "
                         + ", ".join(Path(p).name for p in unused))
-    touched = evidence_touched(root)
+    touched = repository_touched(root)
     if touched is None:
-        result["evidence_note"] = "git was not available to check experiment/"
+        result["repository_note"] = "git was not available to check the tree"
     else:
-        result["evidence_touched"] = touched
+        result["repository_touched"] = touched
         if touched:
-            problems.append("experiment/ has been changed; the report is written "
-                            "from the recorded evidence, not the other way round: "
-                            + ", ".join(touched[:6]))
+            problems.append("files outside report/ have been changed; only the "
+                            "report is written here: " + ", ".join(touched[:6]))
 
     # Two runs passed every check with eight figures drawn from seven files:
     # one was placed twice, costing a block of page for nothing.
