@@ -8,7 +8,9 @@
 
 수업 환경의 OpenCode에서 Solar Pro 4를 선택하고, 새 세션에 “skill/screening-report/SKILL.md를 읽고 그 지침대로 보고서를 생성해 줘”라고 입력한다. 스킬은 `report/solar_report.json`을 쓰고 `scripts/render_report.py`로 `report/final.docx`를 렌더링하게 한다. 렌더러는 표준 라이브러리만으로 동작한다. `scripts/report_requirements.txt`의 Pillow는 선택 사항이며, 설치돼 있으면 그림이 정상적으로 디코딩되는지 추가로 확인한다. Windows에서 Word가 있으면 렌더링 명령에 `--verify-pages`를 붙여 실제 페이지 수를 검사할 수 있다. 다른 빈 폴더에 같은 제출 커밋을 clone하고 새 Solar 세션에서 반복한다.
 
-생성된 보고서는 `python scripts/verify_report_output.py --report-dir report`로 채점한다. 필수 네 항목, 되묻는 문장, 등록되지 않은 그림, 표의 열·행·칸 한도, 본문 글자수, 실제 쪽수를 확인하고 문제가 있으면 0이 아닌 코드로 끝난다. 렌더러의 고정 요구사항(본문 11pt, 내용에 비례한 표 열 너비, Pillow 없는 환경)은 `python scripts/test_render_report.py`가 검사한다.
+보고서가 계약을 지켰는지는 `python scripts/verify_report_output.py --report-dir report`가 판정한다. 필수 네 항목, 되묻는 문장, 실제로 사용한 모델이 모두 보고됐는지, 등록된 그림이 빠짐없이 들어갔는지, 표의 열·행·칸·캡션 한도, 한국어에 남은 영어, 본문 글자수, Word로 측정한 실제 쪽수를 확인하고 문제가 있으면 한 줄씩 출력한 뒤 0이 아닌 코드로 끝난다. 스킬은 생성 직후 이 명령을 직접 실행해 `PASS`가 나올 때까지 고치도록 되어 있다.
+
+두 검사 도구에도 시험이 붙어 있다. `python scripts/test_render_report.py`는 렌더러의 고정 요구사항(본문 11pt, 내용에 비례한 표 열 너비, Pillow 없는 환경에서의 동일한 출력)을, `python scripts/test_verify_report_output.py`는 판정기가 각 위반을 실제로 잡는지를 확인한다. 판정기가 생성 중단 시점을 정하므로 이 시험이 함께 통과해야 한다.
 
 Upstage API를 사용하는 환경에서는 `python scripts/solar_report.py`가 전송 없이 입력을 점검한다. 인증·과금이 준비된 경우 `--generate`로 스킬과 검산 결과를 Solar Pro 4에 한 번 보내 원문 JSON과 모델 응답 영수증을 얻는다. 이후 `python scripts/render_report.py --root . --input report/solar_report.json --output report/final.docx --verify-pages`로 Word 문서를 만든다.
 
