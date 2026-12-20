@@ -30,7 +30,7 @@ REQUIRED_EVIDENCE = {
     "결합 잔기": ("SER", "THR", "포켓"),
     "부트스트랩 신뢰구간": ("부트스트랩", "신뢰구간", "5,000"),
     "확장 표본 추출 규칙": ("sha256", "513", "4096"),
-    "확장 단계별 수": ("3,576", "3,097", "925"),
+    "확장 단계별 수": ("3,576", "3,097", "925", "296"),
     "확장 골격": ("3,260", "498"),
     "자원 제약": ("GPU", "CPU", "코어"),
     "쓰지 않은 모델": ("쓰지 않", "자원"),
@@ -64,7 +64,12 @@ ENGLISH_LEFTOVERS = ("exploration", "analysis", "results", "summary", "discussio
                      # Each of these has a settled Korean term in this report:
                      # 자세, 점수, 위험 표시, 도킹, 친화도, 나노몰, 중앙값.
                      "pose", "score", "flag", "flags", "docking", "affinity",
-                     "nanomolar", "median")
+                     "nanomolar", "median", "compute")
+
+# No evidence file records who wrote any of these, and a report credited
+# Chemprop to a person by name. A Korean name before a tool is invented.
+INVENTED_AUTHOR = re.compile(
+    r"[가-힣]{2,4}의\s*(?=Chemprop|GNINA|Vina|ADMET-AI|RDKit|scikit-learn|chemprop)")
 
 # Raw floats copied straight out of a JSON record read as noise. Every real
 # value in the evidence fits inside four decimals.
@@ -171,6 +176,26 @@ def repository_touched(root):
             continue  # The report is the output; untracked files are not edits.
         touched.append(path)
     return sorted(touched)
+
+
+def pose_gate_failures(root):
+    """Docked compounds that missed the pose criteria, read from the scores.
+
+    A report named the one compound with a positive affinity and said it had
+    passed. It is the single compound between the eleven that docked and the
+    ten the report counts, so the claim contradicts its own tally.
+    """
+    path = root / "experiment" / "docking" / "scores.csv"
+    failures = []
+    try:
+        for row in csv.DictReader(path.open(encoding="utf-8-sig")):
+            if row.get("status") != "success":
+                continue
+            if float(row["affinity"]) >= 0 or float(row["cnn_pose_score"]) < 0.5:
+                failures.append(row["id"])
+    except (OSError, KeyError, ValueError, TypeError):
+        return []
+    return failures
 
 
 def elapsed_totals(root):
@@ -428,6 +453,34 @@ def verify(report_dir, root):
 
     # A committed report carried いずれか in three rows of a table, among 참조,
     # hERG and 저흡수도. The English check reads Latin letters and saw nothing.
+    invented = sorted({match.group(0) + text[match.end():match.end() + 12].split()[0]
+                       for match in INVENTED_AUTHOR.finditer(text)})
+    result["invented_author"] = invented
+    if invented:
+        problems.append("a tool is credited to a person the evidence never "
+                        "names: " + ", ".join(invented))
+
+    # summary.json puts 84 compounds past both the similarity and the property
+    # conditions. A run wrote 81, and naming 84 as a required string was no use
+    # because the report says 84 elsewhere, of a solubility threshold.
+    both = re.search(r"296[^.]{0,60}?(\d+)\s*개", text)
+    if both and both.group(1) != "84":
+        problems.append(f"{both.group(1)} compounds are said to clear both the "
+                        f"similarity and the property conditions; "
+                        f"similarity_at_least_0_30_and_property_pass is 84")
+
+    # The compound with a positive affinity is the one between the eleven that
+    # docked and the ten that cleared the pose criteria. A run said it passed.
+    for compound in pose_gate_failures(root):
+        for spot in (m.end() for m in re.finditer(re.escape(compound), text)):
+            window = text[spot:spot + 70]
+            if "통과" in window and "못" not in window and "않" not in window:
+                problems.append(f"{compound} did not clear the pose criteria — "
+                                f"its affinity is positive, and it is the one "
+                                f"compound between the 11 that docked and the 10 "
+                                f"that passed; the report says it passed")
+                break
+
     foreign = sorted(set(OTHER_SCRIPTS.findall(text)))
     result["not_korean_script"] = foreign
     if foreign:

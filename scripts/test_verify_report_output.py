@@ -84,6 +84,7 @@ def good_report():
             {"heading": "탐색 범위 확장",
              "paragraphs": ["sha256 순서로 513위부터 4096위까지 받았다. "
                             "표본 3,576개에서 Ro5 통과 3,097개, 용해도까지 925개가 남았다. "
+                            "유사도 0.30 이상은 296개, 성질까지 통과한 것은 84개다. "
                             "기본 498개 골격에 신규 3,260개가 더해졌다.",
                             filler("탐색 범위 확장")],
              "tables": [{"caption": "확장 단계",
@@ -264,6 +265,36 @@ def test_a_sentence_used_twice_is_caught():
     payload["summary"] = twice
     payload["sections"][0]["paragraphs"].append(twice)
     fails_with(payload, "same sentence appears twice")
+
+
+def test_the_wrong_count_past_both_expansion_conditions_is_caught():
+    """A run wrote 81 where summary.json records 84. Naming 84 as a required
+    string was no use: the report says 84 elsewhere, of a solubility line."""
+    payload = good_report()
+    payload["sections"][-1]["paragraphs"][0] = (
+        "유사도 0.30 이상은 296개, 성질까지 통과한 것은 81개다. "
+        "sha256 순서로 513위부터 4096위까지 받았다. "
+        "표본 3,576개에서 Ro5 통과 3,097개, 용해도까지 925개가 남았다. "
+        "기본 498개 골격에 신규 3,260개가 더해졌다.")
+    fails_with(payload, "similarity_at_least_0_30_and_property_pass is 84")
+
+
+def test_a_tool_credited_to_a_person_is_caught():
+    """A report wrote that a named individual's Chemprop library was used.
+    No evidence file records an author for any of the tools."""
+    payload = good_report()
+    payload["sections"][1]["paragraphs"].append(
+        "이세훈의 Chemprop 라이브러리로 D-MPNN을 학습했다.")
+    fails_with(payload, "credited to a person")
+
+
+def test_the_compound_that_missed_the_pose_gate_cannot_be_called_a_pass():
+    """Its affinity is positive; it is the one between the 11 that docked and
+    the 10 the report counts as passing."""
+    payload = good_report()
+    payload["sections"][1]["paragraphs"].append(
+        "CHEMBL5313816은 친화도가 양수지만 자세 기준을 통과한 사례다.")
+    fails_with(payload, "did not clear the pose criteria")
 
 
 def test_a_caption_claiming_measured_values_is_caught():
