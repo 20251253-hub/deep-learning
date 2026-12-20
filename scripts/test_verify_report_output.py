@@ -38,8 +38,9 @@ def good_report():
              "paragraphs": ["Random forest와 D-MPNN을 비교했다. 용해도는 ESOL MLP, "
                             "위험 표시는 ADMET-AI, 도킹은 GNINA로 했고 Vina는 비교만 했다."],
              "tables": [{"caption": "모델 선정 근거",
-                         "headers": ["모델", "용도"],
-                         "rows": [["Random forest", "활성 예측"], ["GNINA", "도킹"]],
+                         "headers": ["모델", "용도", "자원 소요"],
+                         "rows": [["Random forest", "활성 예측", "CPU"],
+                                  ["GNINA", "도킹", "CPU 4스레드"]],
                          "sources": ["experiment/activity/metrics.csv"]}]},
             {"heading": "최종 후보 구조",
              "paragraphs": ["CHEMBL4909099의 골격을 설명한다."],
@@ -50,6 +51,10 @@ def good_report():
              "paragraphs": ["추가 표본으로 탐색 범위를 넓혔다."]},
         ],
     }
+
+
+def model_table(payload):
+    return payload["sections"][1]["tables"][0]
 
 
 def run(payload, pages=7):
@@ -145,6 +150,25 @@ def test_raw_float_copied_from_a_record_is_caught():
     payload = good_report()
     payload["sections"][1]["tables"][0]["rows"][0][1] = "0.9896398999844678초"
     fails_with(payload, "decimals")
+
+
+def test_one_model_wearing_another_model_s_elapsed_time_is_caught():
+    """A run put the docking total on the property predictor, which has none."""
+    payload = good_report()
+    table = model_table(payload)
+    table["rows"][0][-1] = "12건 89.7초"
+    table["rows"][1][-1] = "12건 89.7초"
+    fails_with(payload, "same elapsed time")
+
+
+def test_distinct_elapsed_times_are_left_alone():
+    payload = good_report()
+    table = model_table(payload)
+    table["rows"][0][-1] = "12건 3,599.4초"
+    table["rows"][1][-1] = "12건 89.7초"
+    _, problems = run(payload)
+    check(not any("elapsed" in problem for problem in problems),
+          f"different timings must not be flagged: {problems}")
 
 
 def test_a_section_restating_the_summary_is_caught():

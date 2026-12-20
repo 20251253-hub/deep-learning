@@ -51,6 +51,8 @@ REPEAT_LIMIT = 0.45
 MAX_DECIMALS = 4
 LONG_DECIMAL = re.compile(rf"\d+\.\d{{{MAX_DECIMALS + 1},}}")
 
+SECONDS = re.compile(r"([\d,]+(?:\.\d+)?)\s*초")
+
 MAX_COLUMNS = 5
 MAX_ROWS = 12
 MAX_CELL_CHARS = 45
@@ -197,6 +199,26 @@ def verify(report_dir, root):
             problems.append(f"table '{caption}' has a {longest}-character cell; "
                             f"limit is {MAX_CELL_CHARS}, move that column below the table")
     result["table_shapes"] = shape
+
+    # A run gave the property predictor the docking program's elapsed time, a
+    # number that is real but belongs to another row. Two measurements agreeing
+    # to a tenth of a second is not something the evidence contains, so a
+    # duplicated timing across rows means one of them was copied.
+    borrowed = []
+    for table in all_tables:
+        seen = {}
+        for row in (table.get("rows") or []):
+            label = str(row[0]) if row else "?"
+            for value in {m for cell in row for m in SECONDS.findall(str(cell))}:
+                if float(value.replace(",", "")) < 1:
+                    continue  # Sub-second values round together by chance.
+                seen.setdefault(value, []).append(label)
+        borrowed += [f"{value}초: {' / '.join(rows_)}"
+                     for value, rows_ in seen.items() if len(set(rows_)) > 1]
+    result["borrowed_timings"] = borrowed
+    if borrowed:
+        problems.append("the same elapsed time is claimed for two different "
+                        "models: " + "; ".join(borrowed))
 
     # Judge against the prose: a model named only inside a cited file path was
     # not actually reported on.
