@@ -44,6 +44,14 @@ def good_report():
                          "sources": ["experiment/activity/metrics.csv"]}]},
             {"heading": "최종 후보 구조",
              "paragraphs": ["CHEMBL4909099의 골격을 설명한다."],
+             "tables": [{"caption": "최종 후보 3개의 예측값",
+                         "headers": ["ID", "예측 pIC50"],
+                         "rows": [["CHEMBL4909099", "7.70"]],
+                         "sources": ["experiment/selection/finalists.csv"]},
+                        {"caption": "ADMET 민감도 시나리오",
+                         "headers": ["시나리오", "남은 수"],
+                         "rows": [["hERG 0.5 이상", "82"]],
+                         "sources": ["experiment/properties/admet_sensitivity.csv"]}],
              "figures": [{"path": path, "caption": f"근거 그림 {number}",
                           "sources": ["experiment/selection/finalists.csv"]}
                          for number, path in enumerate(registered_figures(), 1)]},
@@ -158,6 +166,14 @@ def test_a_caption_quoting_a_writing_rule_is_caught():
     model_table(payload)["caption"] = ("사용한 모델과 선정 근거. 소요시간은 해당 "
                                        "모델에 대해 기록된 값만 적는다.")
     fails_with(payload, "repeats a writing rule")
+
+
+def test_dropping_tables_to_save_room_is_caught():
+    """A run reached its budget by keeping only the model table."""
+    payload = good_report()
+    for section in payload["sections"][2:]:
+        section.pop("tables", None)
+    fails_with(payload, "keep at least")
 
 
 def test_a_total_credited_to_the_wrong_count_is_caught():

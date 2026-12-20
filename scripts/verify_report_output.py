@@ -78,6 +78,11 @@ GARBLED = {"경전": "규칙", "판관": "판정"}
 LIBRARY_OWNERS = {"chemprop": ("d-mpnn", "dmpnn"),
                   "admet-ai": ("admet",)}
 
+# Tables are marked work, like the figures. A run cut its way to one by
+# dropping the candidate comparison and the sensitivity analysis, so hold a
+# floor: the models, the finalists, and the ADMET scenarios.
+MIN_TABLES = 3
+
 MAX_COLUMNS = 5
 MAX_ROWS = 12
 MAX_CELL_CHARS = 45
@@ -234,6 +239,9 @@ def verify(report_dir, root):
     # and rows that cannot split push whole blocks onto the next page.
     all_tables = [table for section in sections for table in (section.get("tables") or [])]
     result["tables"] = len(all_tables)
+    if len(all_tables) < MIN_TABLES:
+        problems.append(f"the report has {len(all_tables)} table(s); keep at least "
+                        f"{MIN_TABLES} and shorten the text instead")
     shape = []
     for table in all_tables:
         headers = table.get("headers") or []
