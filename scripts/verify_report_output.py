@@ -274,9 +274,17 @@ def repository_touched(root):
 
 
 def known_identifiers(root):
-    """Every ChEMBL identifier that appears anywhere in the evidence."""
+    """Every ChEMBL identifier that appears anywhere in the evidence.
+
+    experiment/repro/ is left out on purpose. It logs what each generation run
+    did, and the log of the run that invented CHEMBL5027135 names that very
+    string — which made the record of the defect into a licence for it. Run
+    logs are not chemical evidence.
+    """
     found = set()
     for path in (root / "experiment").rglob("*"):
+        if "repro" in path.parts:
+            continue
         if path.suffix.lower() not in (".csv", ".json") or not path.is_file():
             continue
         try:

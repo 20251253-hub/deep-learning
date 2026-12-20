@@ -281,7 +281,8 @@ def test_the_wrong_count_past_both_expansion_conditions_is_caught():
     """A run wrote 81 where summary.json records 84. Naming 84 as a required
     string was no use: the report says 84 elsewhere, of a solubility line."""
     payload = good_report()
-    payload["sections"][-1]["paragraphs"][0] = (
+    expansion = next(s for s in payload["sections"] if "확장" in s["heading"])
+    expansion["paragraphs"][0] = (
         "유사도 0.30 이상은 296개, 성질까지 통과한 것은 81개다. "
         "sha256 순서로 513위부터 4096위까지 받았다. "
         "표본 3,576개에서 Ro5 통과 3,097개, 용해도까지 925개가 남았다. "
