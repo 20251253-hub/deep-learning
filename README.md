@@ -8,9 +8,11 @@
 
 수업 환경의 OpenCode에서 Solar Pro 4를 선택하고, 새 세션에 “skill/screening-report/SKILL.md를 읽고 그 지침대로 보고서를 생성해 줘”라고 입력한다. 스킬은 `report/solar_report.json`을 쓰고 `scripts/render_report.py`로 `report/final.docx`를 렌더링하게 한다. 렌더러는 표준 라이브러리만으로 동작한다. `scripts/report_requirements.txt`의 Pillow는 선택 사항이며, 설치돼 있으면 그림이 정상적으로 디코딩되는지 추가로 확인한다. Windows에서 Word가 있으면 렌더링 명령에 `--verify-pages`를 붙여 실제 페이지 수를 검사할 수 있다. 다른 빈 폴더에 같은 제출 커밋을 clone하고 새 Solar 세션에서 반복한다.
 
-보고서가 계약을 지켰는지는 `python scripts/verify_report_output.py --report-dir report`가 판정한다. 필수 네 항목, 되묻는 문장, 실제로 사용한 모델이 모두 보고됐는지, 등록된 그림이 빠짐없이 들어갔는지, 표의 열·행·칸·캡션 한도, 한국어에 남은 영어, 본문 글자수, Word로 측정한 실제 쪽수를 확인하고 문제가 있으면 한 줄씩 출력한 뒤 0이 아닌 코드로 끝난다. 스킬은 생성 직후 이 명령을 직접 실행해 `PASS`가 나올 때까지 고치도록 되어 있다.
+보고서가 계약을 지켰는지는 `python scripts/verify_report_output.py --report-dir report`가 판정한다. 검사 항목은 세 갈래다. **빠진 것**으로 필수 네 항목, 실제로 사용한 모델, 등록된 그림 전부, 표 세 개의 하한을 본다. **분량과 형식**으로 본문 글자수, 표의 열·행·칸·캡션 한도, Word로 측정한 실제 쪽수, 되묻는 문장, 한국어에 남은 영어, 소수점 다섯 자리 이상으로 남은 원자료 값을 본다. **사실관계**로 소요시간이 다른 모델에서 옮겨 오지 않았는지, `N건 X초`의 건수가 그 합계를 담은 로그의 행 수와 맞는지, 라이브러리가 그것을 쓰는 모델 행에만 적혔는지, 요약과 절이 같은 문장을 되풀이하지 않는지, 캡션이 작성 규칙을 옮겨 적지 않았는지를 본다. 문제가 있으면 한 줄씩 출력한 뒤 0이 아닌 코드로 끝난다.
 
-두 검사 도구에도 시험이 붙어 있다. `python scripts/test_render_report.py`는 렌더러의 고정 요구사항(본문 11pt, 내용에 비례한 표 열 너비, Pillow 없는 환경에서의 동일한 출력)을, `python scripts/test_verify_report_output.py`는 판정기가 각 위반을 실제로 잡는지를 확인한다. 판정기가 생성 중단 시점을 정하므로 이 시험이 함께 통과해야 한다.
+사실관계 검사는 근거 파일을 직접 읽어 대조한다. 예를 들어 `experiment/docking/scores.csv`의 행 수와 `elapsed_s` 합계를 함께 읽으므로, 합계 3599.4초를 `11건`(도킹 성공 수)으로 적으면 12행과 어긋나 걸린다. 다만 모든 수치의 출처를 자동으로 확인하지는 못한다. 근거 뭉치에 숫자 문자열이 22만 개여서 전면 대조는 오탐과 미탐을 함께 내므로 만들다 폐기했고, 스킬의 자체 검토가 이 부분을 사람 손으로 맡는다. 스킬은 생성 직후 이 명령을 직접 실행해 `PASS`가 나올 때까지 고치도록 되어 있다.
+
+두 검사 도구에도 시험이 붙어 있다. `python scripts/test_render_report.py`는 렌더러의 고정 요구사항(본문 11pt, 내용에 비례한 표 열 너비, Pillow 없는 환경에서의 동일한 출력)을, `python scripts/test_verify_report_output.py`는 판정기가 각 위반을 실제로 잡는지와, 정상인 보고서를 잘못 잡지 않는지를 함께 확인한다. 경계가 되는 쌍을 둔 까닭은 처음 만든 검사들이 지나치게 넓었기 때문이다. 캡션 검사는 "제외된 구조는 골격 수에 넣지 않았다"를, 라이브러리 검사는 비교 표의 "GNINA와 동일 12리간드"를 잘못 잡았다. 둘 다 참인 설명이어서 범위를 좁혔고, 그 자리를 시험으로 고정했다. 판정기가 생성 중단 시점을 정하므로 이 시험이 함께 통과해야 한다.
 
 Upstage API를 사용하는 환경에서는 `python scripts/solar_report.py`가 전송 없이 입력을 점검한다. 인증·과금이 준비된 경우 `--generate`로 스킬과 검산 결과를 Solar Pro 4에 한 번 보내 원문 JSON과 모델 응답 영수증을 얻는다. 이후 `python scripts/render_report.py --root . --input report/solar_report.json --output report/final.docx --verify-pages`로 Word 문서를 만든다.
 
