@@ -20,3 +20,7 @@ batch,run,skill_state,seconds,checker_calls,pages,body_characters,figures,tables
 6,rate19,render folded into the checker,352.9,3,9,3293,7,4,FAIL,figure path not in the registry
 6,rate20,render folded into the checker,1898.4,116,8,3000,7,4,FAIL,copied a figure into experiment/figures and repointed index.json
 6,rate21,render folded into the checker,342.6,12,8,3267,7,3,FAIL,used the copied figure path left by the previous run
+7,rate22,experiment/ held against the commit; repeated figure caught,172.1,6,7,3545,7,4,PASS,
+7,rate23,experiment/ held against the commit; repeated figure caught,225.8,13,8,4142,7,3,PASS,
+7,rate24,experiment/ held against the commit; repeated figure caught,183.7,4,8,4004,7,4,PASS,
+7,rate25,experiment/ held against the commit; repeated figure caught,557.9,13,8,4200,7,3,PASS,
