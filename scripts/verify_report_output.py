@@ -64,7 +64,10 @@ ENGLISH_LEFTOVERS = ("exploration", "analysis", "results", "summary", "discussio
                      # Each of these has a settled Korean term in this report:
                      # 자세, 점수, 위험 표시, 도킹, 친화도, 나노몰, 중앙값.
                      "pose", "score", "flag", "flags", "docking", "affinity",
-                     "nanomolar", "median", "compute")
+                     "nanomolar", "median", "compute",
+                     # Stage names pasted out of counts.csv into Korean prose:
+                     # "Sample 512개에서 Library 512개, Ro5 454개, …".
+                     "sample", "library", "finalists", "solubility")
 
 # No evidence file records who wrote any of these, and a report credited
 # Chemprop to a person by name. A Korean name before a tool is invented.
@@ -99,11 +102,20 @@ COUNTED_SECONDS = re.compile(r"(\d+)\s*건[^.。]{0,24}?(\d[\d,]*(?:\.\d+)?)\s*�
 INSTRUCTION_VERBS = ("적는다", "적지", "적었", "지운다", "지웠", "밝힌다",
                      "해야", "말라")
 
+# For body text, the writing acts alone: a paragraph may quite properly say the
+# chemistry 해야 한다. A run pasted "ESOL 행에 Chemprop을 적지 않는다" into one.
+BODY_RULES = ("적지 않는다", "적는다", "지운다", "옮겨 적지", "넣지 않는다")
+
 # Real Korean words that landed in place of the intended term, so no spelling
 # check would object. This is the short list of ones actually seen, not a
 # general vocabulary: "경전" (scripture) stood for 규칙 in "Lipinski 규칙", and
 # "판관" (magistrate) for 판정. Neither has any business in this report.
-GARBLED = {"경전": "규칙", "판관": "판정", "매립": "임베딩"}
+GARBLED = {"경전": "규칙", "판관": "판정", "매립": "임베딩",
+           # A run wrote 입체화 학교 for 입체화학, and 도서관 for the compound
+           # library. The activity endpoint is pIC50, a continuous value scored
+           # by MAE, so the forest that predicts it is a regressor.
+           "입체화 학교": "입체화학", "도서관": "라이브러리",
+           "RandomForestClassifier": "RandomForestRegressor"}
 
 # The skill forbids "(기록 1건)" after a time: say what the number covers in the
 # sentence instead. A run put it back as "0.99초(1건)".
@@ -176,6 +188,27 @@ def repository_touched(root):
             continue  # The report is the output; untracked files are not edits.
         touched.append(path)
     return sorted(touched)
+
+
+def redocked_nn1_distances(root):
+    """Contact distances of the redocked NN1 pose, which are not the crystal's.
+
+    top_pose_contacts.csv holds both: NN1_crystal is the observed pose and NN1
+    is the redocked one. A report put the redocked numbers in rows it labelled
+    as the crystal contact, where the evidence has 2.743 and 3.035.
+    """
+    path = root / "experiment" / "docking" / "top_pose_contacts.csv"
+    crystal, docked = set(), set()
+    try:
+        for row in csv.DictReader(path.open(encoding="utf-8-sig")):
+            distance = str(row["min_heavy_distance_A"])
+            if row["id"] == "NN1_crystal":
+                crystal.add(distance)
+            elif row["id"] == "NN1":
+                docked.add(distance)
+    except (OSError, KeyError):
+        return set()
+    return docked - crystal
 
 
 def pose_gate_failures(root):
@@ -459,6 +492,33 @@ def verify(report_dir, root):
     if invented:
         problems.append("a tool is credited to a person the evidence never "
                         "names: " + ", ".join(invented))
+
+    # A run copied a line of this skill's own instructions into a paragraph:
+    # "ESOL 행에 Chemprop을 적지 않는다." The caption check reads captions only.
+    preaching = []
+    for section in sections:
+        for paragraph in (section.get("paragraphs") or []):
+            for sentence in re.split(r"(?<=다[.])\s*", paragraph):
+                # Writing acts only. INSTRUCTION_VERBS carries 해야, which a
+                # sentence about what the chemistry needs uses quite properly.
+                if any(verb in sentence for verb in BODY_RULES):
+                    preaching.append(sentence.strip()[:48])
+    result["writing_rules_in_body"] = preaching
+    if preaching:
+        problems.append("a writing rule from the skill was copied into the "
+                        "report: " + "; ".join(preaching[:3]))
+
+    # NN1 appears twice in the contacts: the crystal pose and the redocked one.
+    # A run put the redocked distances in rows labelled as the crystal.
+    docked = redocked_nn1_distances(root)
+    for spot in (m.start() for m in re.finditer("공결정", text)):
+        window = text[max(0, spot - 60):spot + 60]
+        wrong = sorted(d for d in docked if d in window)
+        if wrong:
+            problems.append("distances from the redocked NN1 pose are labelled "
+                            "as the crystal contact: " + ", ".join(wrong)
+                            + " — the crystal row is NN1_crystal")
+            break
 
     # summary.json puts 84 compounds past both the similarity and the property
     # conditions. A run wrote 81, and naming 84 as a required string was no use
