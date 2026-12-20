@@ -187,6 +187,9 @@ GARBLED = {"경전": "규칙", "판관": "판정", "매립": "임베딩",
            # inactivates cortisol, and a run had the direction backwards.
            "코르티솔을 불활성화": "코르티손에서 코르티솔을 재생",
            "코티솔을 불활성화": "코티손에서 코티솔을 재생",
+           # The co-crystal is 공결정; 공결절 is a lymph node. Three times in
+           # one report. The other two are a particle and a missing space.
+           "공결절": "공결정", "출력값는": "출력값은", "사전에등록": "사전에 등록",
            "RandomForestClassifier": "RandomForestRegressor"}
 
 # The skill forbids "(기록 1건)" after a time: say what the number covers in the
