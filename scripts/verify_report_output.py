@@ -68,8 +68,28 @@ ENGLISH_LEFTOVERS = ("exploration", "analysis", "results", "summary", "discussio
                      # Stage names pasted out of counts.csv into Korean prose:
                      # "Sample 512개에서 Library 512개, Ro5 454개, …".
                      "sample", "library", "finalists", "solubility",
+                     "screening",
                      # A run headed a section "확장 Screening".
-                     "screening")
+                     )
+
+# What may stand in Latin letters in a Korean report: the tools, the measures,
+# the file names and the chemistry this work actually names. Everything else is
+# an English word left where a Korean one belongs. Lower case here; all-capital
+# tokens and tokens holding a digit are allowed without being listed.
+ALLOWED_LATIN = frozenset("""
+chembl pdb smiles rdkit chemprop gnina vina autodock admet ai esol delaney
+morgan tanimoto bemis murcko lipinski spearman scikit learn sklearn
+mlpregressor randomforestregressor random forest median herg hia hou cyp
+logs log mol kcal nm na nadp nap hoh ser thr val leu pro ala ile tyr gly met
+asp glu phe trp lys arg his cys asn gln site seed epoch csv json png docx md
+readme experiment selection docking report scripts skill repro figures index
+model card metrics counts rules scores summary structure features contacts
+pilot top pose redock overlay attempts initial coverage scaffold properties
+activity validation finalist sha utf id w pic crystal cohort chemreps
+expansion explore iih cnnscore crossdock default exhaustiveness modes num
+rescore rank rigid oxygen water canonical property pass endpoint
+supplementary group gate homo sapiens clogp parent rho scoring
+""".split())
 
 # No evidence file records who wrote any of these, and a report credited
 # Chemprop to a person by name. A Korean name before a tool is invented.
@@ -119,7 +139,10 @@ BODY_RULES = ("적지 않는다", "적는다", "지운다", "옮겨 적지", "�
               # And again, reworded past the list: "인용할 값은 …", "섞어 쓰지
               # 않는다", "수치로 기술한다".
               "인용할 값은", "섞어 쓰지", "수치로 기술한다", "값만 사용한다",
-              "값만을 사용", "기록값 그대로")
+              "값만을 사용", "기록값 그대로",
+              # The rule added to stop 841 being used as a midpoint came back
+              # as prose: "841건에서 추가적으로 빼면 음수가 되므로 …".
+              "음수가 되므로", "중간값이 아니")
 
 # A standing rule about the writing, in the present: "고리 이름은 쓰지 않는다",
 # "채택한 실행의 값으로 쓰지 않는다". The verb has to be one of writing: a finding
@@ -555,9 +578,29 @@ def verify(report_dir, root):
     # character, so \bresults\b never matches the usual "Results는".
     leftovers = sorted({word for word in ENGLISH_LEFTOVERS
                         if re.search(rf"(?<![a-z]){word}(?![a-z])", prose.lower())})
-    result["english_left_in"] = leftovers
-    if leftovers:
-        problems.append("English left in the Korean report: " + ", ".join(leftovers))
+    # The list above names the words already seen, and so misses every word not
+    # yet seen: one report carried extrapol, translate, Operational, ranking,
+    # backfill and IDs, none of them on it. Turn it around and allow only what
+    # belongs — the tools, measures, identifiers and residues this work names.
+    # An all-capital token (SER, GNINA, CPU) and one holding a digit (O18, 2ILT,
+    # pIC50, w13) are let through; anything else has to be on the list.
+    # A SMILES breaks into pieces that read as words — COc, Cc, ccc — so take
+    # the SMILES out first: a long run of chemistry characters holding both a
+    # digit and a bracket or bond. "보충(backfill)" has no digit and stays.
+    without_smiles = re.sub(r"(?=[A-Za-z0-9@=#()\[\]+\\/-]{8,})"
+                            r"(?=[^\s]*\d)(?=[^\s]*[=()\[\]@#])"
+                            r"[A-Za-z0-9@=#()\[\]+\\/-]+", " ", prose)
+    unexpected = sorted({word for word in re.findall(r"[A-Za-z]+", without_smiles)
+                         if len(word) >= 3 and not word.isupper()
+                         and re.search(r"[aeiouAEIOU]", word)
+                         # A SHA-256 is written out in places: 4e38f22e…dcbe.
+                         and not re.fullmatch(r"[a-f]+", word)
+                         and word.lower() not in ALLOWED_LATIN})
+    result["english_left_in"] = leftovers + [w for w in unexpected
+                                             if w.lower() not in leftovers]
+    if leftovers or unexpected:
+        shown = ", ".join(leftovers + unexpected[:6])
+        problems.append("English left in the Korean report: " + shown)
 
     # A committed report carried いずれか in three rows of a table, among 참조,
     # hERG and 저흡수도. The English check reads Latin letters and saw nothing.
@@ -629,6 +672,17 @@ def verify(report_dir, root):
         else:
             continue
         break
+
+    # CHEMBL5313816 docked. It is one of the eleven successes and missed only
+    # the pose criteria, and a run that said so correctly in one section took
+    # it out of the eleven in another.
+    for match in re.finditer(r"CHEMBL5313816(.{0,60})", prose, re.S):
+        tail = match.group(1)
+        if "11건" in tail and ("제외" in tail or "빠" in tail):
+            problems.append("CHEMBL5313816 is one of the eleven that docked; "
+                            "it was the pose criteria it missed, not the "
+                            "docking")
+            break
 
     # 841 records survive every exclusion; a run put it in the middle and went
     # on subtracting 3,445 more from it, which cannot reach the 817 it then

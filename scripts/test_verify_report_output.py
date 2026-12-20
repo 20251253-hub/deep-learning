@@ -325,6 +325,26 @@ def test_a_finding_in_the_present_tense_is_left_alone():
           f"these describe the compounds, not the writing: {problems}")
 
 
+def test_an_english_word_nobody_listed_is_caught():
+    """The check named the words already seen and so missed every word not yet
+    seen. A report carried extrapol, translate, Operational and IDs."""
+    payload = good_report()
+    payload["sections"][0]["paragraphs"][0] += " 예측이 외삽 영역으로 extrapol 하고 있다."
+    fails_with(payload, "English left")
+
+
+def test_a_smiles_is_not_read_as_english():
+    """A SMILES breaks into COc, Cc and ccc, which read as words. The first
+    form of the check reported them and buried the real leftovers."""
+    payload = good_report()
+    payload["sections"][0]["paragraphs"][0] += (
+        " 골격 SMILES는 COc1cccc(Oc2ccc3nnc(C(F)(F)F)n3n2)c1이고"
+        " 다른 하나는 O=C(Cc1ccc2cccnc2c1)N1CCC2(CCC2)C1이다.")
+    _, problems = run(payload)
+    check(not any("English left" in problem for problem in problems),
+          f"a SMILES is chemistry, not English: {problems}")
+
+
 def test_a_total_that_matches_no_log_is_caught():
     """A run gave Vina's twelve records a total of 95.262 seconds. The twelve
     rows come to 89.743 and the earlier attempt to 140.010."""
