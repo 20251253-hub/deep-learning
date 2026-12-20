@@ -147,6 +147,28 @@ def test_raw_float_copied_from_a_record_is_caught():
     fails_with(payload, "decimals")
 
 
+def test_a_section_restating_the_summary_is_caught():
+    """One run opened by repeating its own summary almost word for word."""
+    payload = good_report()
+    payload["summary"] = ("ChEMBL 37 고정 표본 512개에서 Ro5를 통과한 454개를 추리고, "
+                          "예측 용해도 기준으로 126개를 남긴 뒤 12개를 도킹했다. "
+                          "자세 기준을 통과한 10개에서 서로 다른 골격 3개를 골랐다.")
+    payload["sections"][0]["paragraphs"] = [payload["summary"]]
+    fails_with(payload, "repeat each other")
+
+
+def test_distinct_sections_are_not_called_repeats():
+    payload = good_report()
+    payload["summary"] = ("ChEMBL 37 표본에서 후보를 추려 최종 세 골격을 제안한다. "
+                          "가장 큰 불확실성은 훈련 자료와의 낮은 유사도다.")
+    payload["sections"][0]["paragraphs"] = [
+        "특발두개내압상승은 코르티솔 재활성화 효소를 표적으로 삼을 수 있다는 가설에서 출발한다. "
+        "비교 대상으로 PDE5A를 검토했고 임상 근거가 분명한 사례로 두었다."]
+    _, problems = run(payload)
+    check(not any("repeat" in problem for problem in problems),
+          f"different passages must not be called repeats: {problems}")
+
+
 def test_english_left_in_the_report_is_caught():
     payload = good_report()
     payload["sections"][0]["paragraphs"].append("이 분석의 Results는 아래와 같다.")

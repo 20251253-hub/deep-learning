@@ -45,6 +45,9 @@ ENGLISH_LEFTOVERS = ("exploration", "analysis", "results", "summary", "discussio
 
 # Raw floats copied straight out of a JSON record read as noise. Every real
 # value in the evidence fits inside four decimals.
+# Two passages that share this much of their text are saying the same thing twice.
+REPEAT_LIMIT = 0.45
+
 MAX_DECIMALS = 4
 LONG_DECIMAL = re.compile(rf"\d+\.\d{{{MAX_DECIMALS + 1},}}")
 
@@ -58,6 +61,20 @@ MAX_CAPTION_CHARS = 140
 MAX_BODY_CHARS = 3000
 PAGE_LIMIT = 20
 PAGE_TARGET = 8
+
+
+def shingles(text, size=12):
+    """Overlapping character runs, for comparing two passages."""
+    squeezed = re.sub(r"\s+", "", text)
+    return {squeezed[i:i + size] for i in range(max(0, len(squeezed) - size + 1))}
+
+
+def overlap(first, second):
+    """How much of the shorter passage also appears in the longer one."""
+    left, right = shingles(first), shingles(second)
+    if not left or not right:
+        return 0.0
+    return len(left & right) / min(len(left), len(right))
 
 
 def collect_text(payload, skip=()):
@@ -197,6 +214,24 @@ def verify(report_dir, root):
     result["english_left_in"] = leftovers
     if leftovers:
         problems.append("English left in the Korean report: " + ", ".join(leftovers))
+
+    # The summary and the opening section both describe the whole screen, and a
+    # run restated one in the other almost word for word, costing half a page.
+    passages = [("요약", payload.get("summary", ""))]
+    passages += [(section.get("heading", "?"), "\n".join(section.get("paragraphs") or []))
+                 for section in sections]
+    repeats = []
+    for index, (name, text_a) in enumerate(passages):
+        for other, text_b in passages[index + 1:]:
+            if len(text_a) < 80 or len(text_b) < 80:
+                continue
+            share = overlap(text_a, text_b)
+            if share >= REPEAT_LIMIT:
+                repeats.append(f"{name} / {other} ({share:.0%})")
+    result["repeated_passages"] = repeats
+    if repeats:
+        problems.append("passages repeat each other almost word for word: "
+                        + "; ".join(repeats))
 
     overlong = sorted(set(LONG_DECIMAL.findall(prose)))
     result["unrounded_numbers"] = overlong
