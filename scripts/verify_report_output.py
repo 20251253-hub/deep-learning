@@ -42,7 +42,11 @@ REQUIRED_MODELS = {
 ENGLISH_LEFTOVERS = ("exploration", "analysis", "results", "summary", "discussion",
                      "conclusion", "overview", "methods", "flagged", "passed",
                      "failed", "remaining", "threshold", "status", "scenario",
-                     "count", "test", "train", "validation", "gate")
+                     "count", "test", "train", "validation", "gate",
+                     # Each of these has a settled Korean term in this report:
+                     # 자세, 점수, 위험 표시, 도킹, 친화도, 나노몰, 중앙값.
+                     "pose", "score", "flag", "flags", "docking", "affinity",
+                     "nanomolar", "median")
 
 # Raw floats copied straight out of a JSON record read as noise. Every real
 # value in the evidence fits inside four decimals.
