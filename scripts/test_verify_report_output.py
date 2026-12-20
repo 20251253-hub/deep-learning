@@ -207,7 +207,7 @@ def test_body_over_budget_is_caught_once_the_pages_go_over():
 
 def test_a_body_past_the_ceiling_is_caught_at_any_page_count():
     payload = good_report()
-    payload["sections"][0]["paragraphs"] = ["가" * 3601]
+    payload["sections"][0]["paragraphs"] = ["가" * (checker.BODY_CEILING + 1)]
     fails_with(payload, "whatever the page count", pages=7)
 
 

@@ -1,169 +1,192 @@
 {
-  "title": "IIH 관련 사람 11β-HSD1 저해제 가상 스크리닝 보고서",
-  "summary": "ChEMBL 37 고정 표본 512개에서 출발하여 Ro5와 용해도 기준을 통과한 126개 중 12개 파일럿을 도킹하고, GNINA 재도킹 검증을 통과한 11개 중 최종 후보 3개를 선정했다. 가장 큰 불확실성은 시험 세트 Random forest MAE 0.54 pIC50 단위와 후보들의 훈련 세트 최대 Tanimoto 유사도 중앙값 0.22로, 활성 예측의 외삽 위험이 크다. IIH 2상 임상시험에서 12주 두개내압 군 간 차이는 유의하지 않았다(P=0.20).",
+  "title": "IIH 11β-HSD1 가상 스크리닝: Random forest 기반 활성 예측과 GNINA 도킹으로 선정한 3개 후보",
+  "summary": "ChEMBL 37 고정 해시 표본 512개에서 Lipinski 규칙과 예측 용해도로 걸러 126개 후보, GNINA 파일럿 12개 중 11개 도킹 성공, 서로 다른 골격 3개를 최종 후보로 선정했다. Random forest의 시험 MAE 0.537, Spearman ρ 0.627로 활성을 예측했다. 가장 큰 불확실성은 사람 11β-HSD1 효소 억제 활성이 실제로 측정되지 않았다는 점이다.",
   "sections": [
     {
-      "heading": "1. 탐색 개요",
+      "heading": "1. 질병·표적 근거",
       "paragraphs": [
-        "ChEMBL 37 고정 해시 표본 512개에서 시작했다. Ro5 위반 1개 이하 454개, 예측 logS -4.0 이상이면서 Ro5 통과 126개로 줄였다. 126개 중 골격당 1개·우선순위 슬롯 8개·탐색 슬롯 4개 규칙에 따라 12개 파일럿을 선정했다.",
-        "12개 파일럿을 GNINA로 2ILT에 도킹했다. NN1 재도킹 RMSD 1.25 Å로 검증했다. 11개 도킹 성공, 친화도 -1 kcal/mol 미만·CNN 자세 점수 0.5 이상 기준 통과 10개를 사전 등록 순위로 정렬해 상위 3개를 최종 후보로 선정했다.",
-        "가장 큰 불확실성은 시험 MAE 0.54 pIC50 단위와 후보들의 훈련 세트 최대 Tanimoto 유사도 중앙값 0.22다. 최종 후보 중 2개는 훈련 세트 최대 유사도 0.30 미만으로 영역 밖 경고에 해당한다. IIH 임상에서도 AZD4017 2상 P=0.20으로 유의하지 않았다."
-      ],
-      "figures": [
-        {
-          "path": "experiment/figures/selection_counts.png",
-          "caption": "단계별 후보 수. 표본 512개에서 Ro5 통과 454개, 용해도·Ro5 동시 통과 126개로 줄고, 12개 파일럿 도킹 후 최종 3개로 수렴한다.",
-          "sources": ["experiment/selection/counts.csv"]
-        },
-        {
-          "path": "experiment/figures/scaffold_coverage.png",
-          "caption": "표본 추출 순서에 따른 고유 골격 누적 수. 기본 표본의 498개에서 확장 후 3,758개로 늘었다. 확장 표본은 별도 탐색 범위 평가로 남기고 최종 후보 선정에는 기본 순위를 유지한다.",
-          "sources": ["experiment/data/library_audit.csv", "experiment/expansion/preprocessing.csv", "experiment/expansion/summary.json"]
-        }
+        "본 작업은 특발성 두개내압 상승(IIH)의 사람 표적 11β-HSD1(CHEMBL4235, PDB 2ILT, 분해능 2.3Å, 공결정 리간드 NN1, 보조인자 NADP)을 겨냥한 가상 스크리닝이다. 출처는 comparison.csv와 sources.tsv의 ChEMBL37 mirror·target·PDB·clinical_trial 항목이다.",
+        "IIH 환자 대상 무작위 이중눈가림 위약대조 2상에서 12주 요추천자 개방압의 보정 평균차는 −2.8 cmH₂O(95% CI −7.1~1.5), P=0.20으로 군 간 차이가 유의하지 않았다. 이 표적은 환자 자료로 검증된 효소 억제 타깃이지만, 본 연구의 예측 대상은 시험관 내 효소 억제다.",
+        "비교군으로 발기부전-PDE5A(CHEMBL1827, PDB 1UDT, 리간드 VIA, 보조인자 Zn/Mg)를 사용했다. 실데나필의 위약대조 임상시험 근거가 있어 질병-표적 연결의 대조 사례다. 이번 화합물 선별은 IIH 관련 표적에 집중한다.",
+        "큐레이션 결과 직접 결합 IC₅₀ nM 데이터 841건에서 중복·유효성분·단일단백질 형식 등을 거쳐 고유 정제 단일체 817개, 골격 331개로 줄였다. 분할은 학습 593개, 검증 143개, 시험 81개다."
       ]
     },
     {
-      "heading": "2. 질병과 표적 근거",
+      "heading": "2. 모델과 자원 선택",
       "paragraphs": [
-        "특발성 두개내 고혈압(IIH)의 11β-수산화스테로이드 탈수소효소 1형(11β-HSD1)을 표적으로 삼았다. ChEMBL 37 기준 CHEMBL4235(11β-HSD1, 사람)는 IC50 3,736건, 화합물 3,033건이다. PDB 2ILT는 분해능 2.3 Å, 자생 리간드 NN1, 보조인자 NADP를 포함한다.",
-        "비교 표적으로 CHEMBL1827(PDE5A, 사람)을 함께 검토했다. IC50 1,245건, 화합물 1,172건, PDB 1UDT는 분해능 2.3 Å, 자생 리간드 VIA, 보조인자 Zn/Mg를 갖는다.",
-        "IIH 2상 무작위 이중눈가림 위약대조 시험에서 AZD4017의 12주 치료 후 요추천자 개방압 군 간 차이는 보정 평균차 -2.8 cmH₂O(95% CI -7.1~1.5), P=0.20으로 유의하지 않았다. 환자에서 직접 시험한 표적이지만 이 결과로 치료 효과를 확정할 수 없다. 본 연구의 예측 대상은 시험관 내 효소 억제 활성이다."
-      ],
-      "figures": [],
-      "tables": []
-    },
-    {
-      "heading": "3. 모델과 자원 선택",
-      "paragraphs": [
-        "활성 예측은 Random forest를 선택했다. 검증 MAE 0.517, 시험 MAE 0.537 pIC50 단위로 D-MPNN(검증 0.631, 시험 0.582)보다 낮았다. ρ는 검증 0.673, 시험 0.627이다. Random forest는 scikit-learn, D-MPNN은 Chemprop 2.3.1 기반이다.",
-        "용해도 예측은 Delaney ESOL 데이터로 학습한 MLP 회귀 모델로 수행했다. 시험 MAE 0.70 log10(mol/L), scikit-learn MLPRegressor 사용, 은닉층 32·16, 시드 13.",
-        "ADMET-AI 2.0.1 분류기로 HIA_Hou, hERG, CYP3A4_Veith를 0~1 점수로 예측했다. CPU, 추론 스레드 2개. hERG 0.5 이상, HIA_Hou 0.5 미만을 후속 검토 위험 표시로 사용한다. ADMET-AI에는 소요시간 기록이 없다.",
-        "도킹은 GNINA로 수행했다. 결정수 HOH A1010을 보존한 수용체를 사용했고 건포켓 시도도 별도 기록했다. 프로토콜은 규모 22 Å, 중심 (64.86, 102.91, 46.07) Å, exhaustiveness 4, CPU 4코어, GPU 비활성, 모드 5개, CNN 스코어링 rescore, 대표 자세 1순위다."
+        "Morgan 지문 Random forest로 활성을 예측했다. 검증 MAE 0.517, 시험 MAE 0.537, 시험 Spearman ρ 0.627로 세 모델 중 가장 낮았다. D-MPNN은 검증 MAE 0.631, 시험 MAE 0.582, 시험 ρ 0.479였다. 중앙값 기준은 시험 MAE 0.694로 비교용이다.",
+        "Random forest 학습 0.99초, D-MPNN 학습 5.05초로 CPU에서 돌렸다. device=cpu, seed=13, max epochs=40으로 동일 환경이다. 모델 선택은 검증 MAE 기준이고 시험 성능은 확인 값이다.",
+        "ESOL MLP(scikit-learn MLPRegressor)로 용해도를 예측했다. 시험 103개 MAE 0.700 logS 단위, 은닉층 32·16, 456회, 학습-시험 골격 겹침 0이다. Chemprop은 D-MPNN용이다.",
+        "ADMET 분류는 ADMET-AI 2.0.1로 계산했다. HIA_Hou·hERG·CYP3A4_Veith 모두 0~1 확률 점수다. CPU, 스레드 2개로 추론했다. endpoints.json에 admet_device와 admet_inference_threads만 있고 소요시간 기록이 없어 시간은 적지 않는다.",
+        "GNINA 도킹 12건 합계 3599.4초, 중앙값 317.8초. 프로토콜: 상자 22Å, 중심 (64.86,102.91,46.07)Å, exhaustiveness 4, CPU 4코어, GPU 없음, num_modes 5, CNN rescore, 대표 1위. Vina는 12건 89.743초로 비교용만 사용했다.",
+        "2ILT 자기 재도킹에서 HOH A1010 보존 GNINA 1위 RMSD 1.2489Å로 임계값 2.0Å 이하 통과. 건조 포켓은 2.6478Å로 실패. 주변 수소 좌표 변화가 있어 원인을 결정수 하나로 단정하지 않는다."
       ],
       "figures": [
         {
           "path": "experiment/figures/activity_validation.png",
-          "caption": "골격 분리 시험 세트 81개의 관측 pIC50과 Random forest 예측값. 모델 선택은 검증 MAE 기준으로 수행했고, 오른쪽은 동일 분할에서 중앙값 기준 모델과 비교했다.",
-          "sources": ["experiment/activity/test_predictions.csv", "experiment/activity/metrics.csv", "experiment/activity/model_card.json"]
+          "caption": "학습·검증과 골격을 분리한 시험 물질 81개의 관측값과 Random forest 예측값. 모델 선택은 검증 MAE를 사용했고, 오른쪽은 같은 분할에서의 기준 모델과 비교한 결과다.",
+          "sources": [
+            "experiment/activity/test_predictions.csv",
+            "experiment/activity/metrics.csv",
+            "experiment/activity/model_card.json"
+          ]
         },
         {
-          "path": "experiment/figures/properties.png",
-          "caption": "Ro5 위반 1개 이하인 454개 후보의 예측 용해도와 hERG 차단 확률 분포. 세 용해도 기준 적용 시 각각 197, 126, 84개가 남는다. hERG는 독립 교정된 임상 절단값이 아닌 검토 지표다.",
-          "sources": ["experiment/properties/predictions.csv", "experiment/properties/decisions.csv", "experiment/properties/endpoints.json"]
+          "path": "experiment/docking/redock_overlay.png",
+          "caption": "동일한 단백질 좌표계에서 본 NN1 관측 자세와 재도킹 1위 자세. 판정은 3차원 중원자 RMSD를 사용했다.",
+          "sources": [
+            "experiment/docking/redock.csv",
+            "experiment/docking/redock_overlay_points.csv",
+            "experiment/docking/gnina_protocol.json"
+          ]
         }
       ],
       "tables": [
         {
-          "caption": "사용한 모델과 자원 선택 근거. 활성 예측에 Random forest, D-MPNN, 중앙값 기준 모델을 모두 포함한다.",
-          "headers": ["모델", "계산 대상", "선택 근거", "자원 제약 및 포기한 것"],
+          "caption": "실제 사용한 모델과 선택 근거, 자원 제약으로 포기한 것.",
+          "headers": ["모델", "무엇을 계산했는지", "왜 골랐는지", "자원 제약으로 포기한 것"],
           "rows": [
-            ["Random forest", "pIC50 예측", "검증 MAE 0.517, 시험 MAE 0.537; 시험 ρ 0.627", "CPU; 학습 시간 0.99초(1건); 화학 구조 특징만 사용"],
-            ["D-MPNN (Chemprop)", "pIC50 예측", "검증 MAE 0.631, 시험 MAE 0.582; 비교용 유지", "CPU; 5.05초(1건); RF MAE 높음"],
-            ["중앙값 기준 모델", "pIC50 예측", "훈련 중앙값 7.68을 모든 화합물에 할당; 모델 실패 시 기준선", "계산 비용 없음; 예측 분산 없음"],
-            ["ESOL MLP (scikit-learn)", "logS 예측", "시험 MAE 0.70, Delaney 1,025개, 골격 중첩 없음", "특징 6개; 은닉층 32·16; 반복 456회"],
-            ["ADMET-AI 2.0.1", "HIA_Hou, hERG, CYP3A4_Veith", "흡수·독성 위험 표시; 임상 절단값 아님", "CPU, 추론 스레드 2개; 소요시간 기록 없음"],
-            ["GNINA", "도킹 자세·친화도", "재도킹 RMSD 1.25 Å로 검증; CNN 자세 점수로 타당성 평가", "12건 합계 3599.4초; NN1 305.864초; CPU 4코어"],
-            ["AutoDock Vina", "도킹 비교", "GNINA과 비교를 위한 참조; 단독 결과로 선정하지 않음", "12건 합계 89.743초(비교용)"],
-            ["생성 모델", "새 골격 생성", "실행하지 않음", "고정 표본에서 다양한 골격 택하는 방식으로 대체"]
+            ["Random forest", "Morgan 지문으로 pIC50 예측", "검증 MAE 0.517, 시험 MAE 0.537로 최저. 학습 0.99초", "—"],
+            ["D-MPNN (Chemprop)", "그래프 신경망으로 pIC50 예측", "검증 MAE 0.631, 시험 MAE 0.582, ρ 0.479", "RF보다 MAE 높아 미채택. 학습 5.05초"],
+            ["중앙값", "학습 세트 pIC50 중앙값 7.678 기준", "시험 MAE 0.694, 비교용", "순위 예측 불가"],
+            ["ESOL MLP (scikit-learn)", "logS 예측, 판정선 -4.0", "시험 103개 MAE 0.700, 은닉 32·16, 456회", "—"],
+            ["ADMET-AI 2.0.1", "HIA·hERG·CYP3A4 분류 점수", "사전 선정 위험 표시용. CPU, 스레드 2개", "소요시간 기록 없음"],
+            ["GNINA", "2ILT/NN1 도킹, CNN 점수, 대표 1위", "11/12 성공, 자기 재도킹 RMSD 1.25Å 통과", "12건 합계 3599.4초, CPU 4코어"],
+            ["AutoDock Vina", "비교용 도킹 점수", "12건 합계 89.743초", "대표 자세로 미채택, 비교 자료로만 사용"]
           ],
-          "sources": ["experiment/activity/model_card.json", "experiment/activity/metrics.csv", "experiment/properties/endpoints.json", "experiment/docking/gnina_protocol.json", "experiment/docking/scores.csv", "experiment/docking/timing.csv"]
+          "sources": [
+            "experiment/activity/metrics.csv",
+            "experiment/activity/model_card.json",
+            "experiment/properties/endpoints.json",
+            "experiment/docking/gnina_protocol.json",
+            "experiment/docking/scores.csv"
+          ]
         }
       ]
     },
     {
-      "heading": "4. 탈락 흐름",
+      "heading": "3. 탈락 흐름",
       "paragraphs": [
-        "표본 512개에서 CHEMBL4235 IC50과 겹치는 화합물은 없었다. Ro5·logS -4.0 이상 동시 통과 126개에서 골격당 1개·우선순위 8개·탐색 4개 규칙으로 12개 파일럿을 골랐다. 파일럿 전원 재산성 통과이며 골격 중복은 없었다.",
-        "도킹 결과 11개가 성공, 1개(CHEMBL3742157)는 RDKit 매립 실패로 탈락했다. 성공 11개 중 친화도 -1 kcal/mol 미만과 CNN 자세 점수 0.5 이상을 모두 만족하는 화합물은 10개였다. CHEMBL5313816은 친화도 양수로 제외했다. 10개를 사전 등록 순위로 정렬해 상위 3개를 최종 후보로 선정했다.",
-        "최종 후보 3개는 모두 우선순위 그룹에서 나왔고, 탐색 그룹에서는 선정되지 않았다. CHEMBL4909099, CHEMBL1326069, CHEMBL3471843의 세 골격은 서로 다르다."
+        "ChEMBL 37 고정 해시 표본 512개에서 표준화된 단일체만 남기고 표적 측정치를 제거한 뒤, Ro5 위반 1개 이하 454개, 예측 용해도 logS ≥-4.0 126개로 줄였다. 126개 중 사전 등록된 규칙에 따라 파일럿 12개를 골랐다. 우선순위 슬롯 8개, 탐색 슬롯 4개로 우선순위는 예측 pIC50 내림차순·ID 오름차순, 탐색은 파일럿 ID의 sha256 오름차순이다.",
+        "GNINA 도킹 12건 중 1건(CHEMBL3742157)이 RDKit 임베딩 실패로 실패했고 11건이 성공했다. 실패한 1건도 elapsed_s 10.951초를 썼으므로 12건 합계 3599.4초는 전체 입력 건수 기준이다. 성공 11건 중 CNN 자세 점수 0.5 이상, 친화도 0 kcal/mol 미만인 자세 기준을 충족한 것은 10건이다.",
+        "서로 다른 골격 3개를 최종 3개 이하로 고른다는 사전 규칙에 따라 3개를 선정했다. 선정된 3개는 모두 우선순위 슬롯에서 나왔고 탐색 슬롯에서는 최종 후보가 나오지 않았다."
       ],
       "figures": [
         {
-          "path": "experiment/figures/activity_docking.png",
-          "caption": "재도킹 검증을 통과한 설정에서 실제 도킹 성공한 11개의 Random forest 예측 pIC50과 GNINA 첫 자세 점수. 점선은 미리 정한 자세 점수 기준(0.5)이며 테두리 기호는 최종 선정 3개 구조를 가리킨다.",
-          "sources": ["experiment/selection/pilot.csv", "experiment/docking/redock.csv", "experiment/docking/scores.csv", "experiment/selection/finalists.csv"]
+          "path": "experiment/figures/selection_counts.png",
+          "caption": "단계별 후보 수. 단계의 정의와 계산 실패는 counts.csv 및 해당 단계의 판정 파일을 따른다.",
+          "sources": [
+            "experiment/selection/counts.csv"
+          ]
         }
-      ],
-      "tables": []
+      ]
     },
     {
-      "heading": "5. 최종 후보 구조와 예측값",
+      "heading": "4. 최종 후보와 예측값",
       "paragraphs": [
-        "최종 후보 3개의 Bemis-Murcko 골격은 모두 다르며, 4환계 2개와 3환계 1개로 구성된다. CHEMBL4909099과 CHEMBL3471843은 hERG 확률 0.5 이상으로 위험 표시가 있다.",
-        "세 후보의 Random forest 예측 pIC50은 7.64~7.70 범위로 0.06 pIC50 단위 차이 이내다. 이는 시험 MAE 0.54보다 훨씬 작아 예측값만으로 구별하기 어렵다. CNN 자세 점수(0.809, 0.743, 0.663)와 도킹 친화도(-9.02, -6.97, -8.71 kcal/mol)가 보조 지표로 작용한다."
+        "CHEMBL4909099: N[C@H]1CN(C(=O)Cc2ccc3cccnc3c2)CC12CCC2, C18H21N3O, 고리 4·방향족 2·아마이드 1. pIC50 7.701, logS -3.387, hERG 0.549(위험), HIA 0.9995, CYP3A4 0.2406. 도킹 -9.0192 kcal/mol, CNN 0.8093. Tanimoto 0.2556으로 유사도 경계 밖.",
+        "CHEMBL1326069: COc1cccc(Oc2ccc3nnc(C(F)(F)F)n3n2)c1, C13H9F3N4O2, 고리 3·방향족 3·에터 2·할로젠 3. pIC50 7.661, logS -3.939(-4.0 근처), hERG 0.225, HIA 1.0000, CYP3A4 0.0789. 도킹 -6.9728 kcal/mol, CNN 0.7430. Tanimoto 0.2424로 유사도 경계 밖.",
+        "CHEMBL3471843: CN(Cc1ccccn1)C1COC2(CCN(Cc3cccnc3)CC2)C1, C21H28N4O, 고리 4·방향족 2·에터 1, 미지정 사면체 중심 1. pIC50 7.639, logS -3.490, hERG 0.860(위험), HIA 1.0000, CYP3A4 0.1083. 도킹 -8.7080 kcal/mol, CNN 0.6635. Tanimoto 0.3000으로 경계값.",
+        "시험 MAE 0.537 pIC50 단위는 모델 수준의 불확실성이며 개별 후보의 오차 한계로 쓰지 않는다. 후보 간 pIC50 차이는 최대 0.062로 MAE보다 작다. 세 후보 모두 시험 활동 게이트를 통과했다.",
+        "각 후보는 ChEMBL ID로 연결된다. 다음 확인 실험은 사람 11β-HSD1 효소 억제 활성(IC₅₀) 측정이다."
       ],
       "figures": [
         {
           "path": "experiment/figures/finalist_structures.png",
-          "caption": "최종 후보 3개의 구조. 녹색은 Bemis-Murcko 골격이다. 숫자는 예측 용해도 logS와 hERG 차단 확률이다.",
-          "sources": ["experiment/selection/finalists.csv", "experiment/properties/predictions.csv", "experiment/selection/structure_features.csv"]
+          "caption": "최종 후보의 구조에서 녹색은 Bemis-Murcko 골격이다. 숫자는 예측 용해도와 hERG 차단 확률이다.",
+          "sources": [
+            "experiment/selection/finalists.csv",
+            "experiment/properties/predictions.csv",
+            "experiment/selection/structure_features.csv"
+          ]
+        },
+        {
+          "path": "experiment/figures/activity_docking.png",
+          "caption": "재도킹 검증을 통과한 설정에서 실제 도킹에 성공한 11개의 활성 예측값과 GNINA 첫 자세 점수. 점선은 미리 정한 자세 점수 기준이며 테두리 기호는 최종 선정한 3개 구조를 가리킨다.",
+          "sources": [
+            "experiment/selection/pilot.csv",
+            "experiment/docking/redock.csv",
+            "experiment/docking/scores.csv",
+            "experiment/selection/finalists.csv"
+          ]
         }
       ],
       "tables": [
         {
-          "caption": "최종 후보 3개의 예측값과 도킹 결과 비교. pIC50은 Random forest, logS는 ESOL MLP, ADMET 확률은 ADMET-AI 분류기 값이다.",
-          "headers": ["항목", "CHEMBL4909099", "CHEMBL1326069", "CHEMBL3471843"],
+          "caption": "최종 후보 3개의 RF·D-MPNN pIC50, 용해도, ADMET, 도킹 점수 비교.",
+          "headers": ["후보", "pIC50 (RF/D-MPNN)", "logS/hERG", "도킹 친화도", "CNN 자세 점수"],
           "rows": [
-            ["Random forest pIC50", "7.70", "7.66", "7.64"],
-            ["D-MPNN pIC50", "7.57", "7.91", "7.80"],
-            ["훈련 세트 최대 Tanimoto", "0.26", "0.24", "0.30"],
-            ["예측 logS", "-3.39", "-3.94", "-3.49"],
-            ["hERG 확률", "0.55 (위험 표시)", "0.22", "0.86 (위험 표시)"],
-            ["HIA_Hou", "0.999", "1.000", "0.9997"],
-            ["GNINA 친화도 (kcal/mol)", "-9.02", "-6.97", "-8.71"],
-            ["GNINA CNN 자세 점수", "0.809", "0.743", "0.663"],
-            ["도킹 소요시간 (초)", "394.63", "396.15", "315.28"]
+            ["CHEMBL4909099", "7.701/7.574", "-3.387/0.549(위험)", "-9.02 kcal/mol", "0.8093"],
+            ["CHEMBL1326069", "7.661/7.905", "-3.939/0.225", "-6.97 kcal/mol", "0.7430"],
+            ["CHEMBL3471843", "7.639/7.796", "-3.490/0.860(위험)", "-8.71 kcal/mol", "0.6635"]
           ],
-          "sources": ["experiment/selection/finalists.csv", "experiment/activity/metrics.csv", "experiment/docking/scores.csv"]
+          "sources": [
+            "experiment/selection/finalists.csv",
+            "experiment/properties/predictions.csv"
+          ]
         }
       ]
     },
     {
-      "heading": "6. 모델 불확실성과 ADMET 민감도",
+      "heading": "5. 한계",
       "paragraphs": [
-        "Random forest 시험 MAE 0.54 pIC50 단위는 후보 간 예측 차이 0.06보다 커서 오차 한계로 쓸 수 없다. Bootstrap 95% CI는 MAE 0.44~0.62, ρ 0.42~0.73이다. 예측값이 훈련 중앙값 7.68보다 평균 -0.16 낮으며, 차이의 95% CI는 -0.29~-0.03이다.",
-        "시험 세트 81개 중 1개, 파일럿 12개 중 11개가 훈련 세트 최대 Tanimoto 0.30 미만으로 영역 밖 경고에 해당한다. 전체 표본 512개의 훈련 세트 유사도 중앙값은 0.22다.",
-        "ADMET 민감도는 사전 선정에서 사용한 hERG·HIA_Hou 위험 표시의 별도 제외 시나리오다. 126개 기본 통과 집단에서 hERG 0.5↑ 제외 82개(44↓), HIA 0.5↓ 제외 121개(5↓), 어느 하나 제외 77개(49↓)로 줄어든다. CHEMBL4909099·CHEMBL3471843은 hERG 0.5↑ 위험 표시다.",
-        "logS가 판정선 -4.0 근처인 후보는 없다. 세 후보 모두 -3.4 미만으로 판정선에서 0.5 이상 떨어져 있다. 시험 MAE 0.70 기준 판정선 주변 1 MAE 이내 통과 화합물은 54개였다."
-      ],
-      "figures": [],
-      "tables": [
-        {
-          "caption": "ADMET 민감도 분석. 기본 통과 집단의 크기를 여러 제외 시나리오에서 보여준다. 실제 통과 수와 가정한 통과 수를 각각 기재한다.",
-          "headers": ["집단", "기준", "가정 제외 조건", "표시 수", "잔여 수"],
-          "rows": [
-            ["기본 통과 126개", "참조", "추가 없음", "0", "126"],
-            ["기본 통과 126개", "hERG", "hERG >= 0.5", "44", "82"],
-            ["기본 통과 126개", "저HIA", "HIA_Hou < 0.5", "5", "121"],
-            ["기본 통과 126개", "하나라도", "hERG >= 0.5 또는 HIA_Hou < 0.5", "49", "77"],
-            ["파일럿 12개", "참조", "추가 없음", "0", "12"],
-            ["파일럿 12개", "hERG", "hERG >= 0.5", "4", "8"],
-            ["파일럿 12개", "저HIA", "HIA_Hou < 0.5", "0", "12"],
-            ["파일럿 12개", "하나라도", "hERG >= 0.5 또는 HIA_Hou < 0.5", "4", "8"],
-            ["최종 후보 3개", "참조", "추가 없음", "0", "3"],
-            ["최종 후보 3개", "hERG", "hERG >= 0.5", "2", "1"],
-            ["최종 후보 3개", "저HIA", "HIA_Hou < 0.5", "0", "3"],
-            ["최종 후보 3개", "하나라도", "hERG >= 0.5 또는 HIA_Hou < 0.5", "2", "1"]
-          ],
-          "sources": ["experiment/properties/admet_sensitivity.csv", "experiment/properties/decisions.csv", "experiment/selection/pilot.csv", "experiment/selection/finalists.csv"]
-        }
-      ]
-    },
-    {
-      "heading": "7. 재도킹 검증과 한계",
-      "paragraphs": [
-        "NN1 재도킹에서 GNINA 1위 자세의 대칭 보정 RMSD는 1.25 Å로 문턱값 2.0 Å 이하를 만족했다. 첫 시도는 RMSD 2.65 Å로 탈락했고, 결정수 HOH A1010을 보존한 프로토콜로 재시도해 통과했다.",
-        "GNINA 프로토콜은 결정수 HOH A1010을 강체 산소로 보존했다. 건포켓 시도 대비 변화 원인은 결정수 하나로만 단정할 수 없으며, 수용체 전처리에서 주변 수소 좌표도 달라졌다. 수용체 해시와 프로토콜 결정에 따른 변화를 함께 참조한다.",
-        "ChemBl ID로 연결하는 후속 확인 실험은 사람 11β-HSD1 효소 억제 활성 측정이다. 예측된 pIC50은 시험관 내 측정값으로 확정하지 않았으며, 후보들의 훈련 세트 유사도가 낮아 외삽 위험이 있다. 소수 도킹 표본(12개, 성공 11개)과 IIH 임상 효능의 불확실성도 결과 해석에 반영한다."
+        "가장 큰 불확실성은 사람 11β-HSD1 효소 억제 활성이 실제로 측정되지 않았다는 점이다. 예측 pIC50은 학습 화합물과의 Morgan Tanimoto 유사도가 0.30 미만인 후보에서 외삽 위험이 있다. CHEMBL4909099와 CHEMBL1326069는 유사도 경계 밖이고, CHEMBL3471843은 경계값이다.",
+        "도킹은 2ILT 단일 수용체 구조로 11개 성공·1개 실패라는 소수 표본이다. 임상 효능은 IIH 2상에서 군 간 차이가 유의하지 않았으므로(P=0.20), 효소 억제 후보 제안이 곧 치료 효과를 뜻하지 않는다.",
+        "ADMET 확률은 위험 표시로만 사용했다. 실제 통과와 가정 통과를 구분한다. hERG ≥0.5에서 기본 표본 126개 중 44개 표시·82개, 파일럿 12개 중 4개·8개, 최종 3개 중 2개·1개만 남는다. 민감도 분석이며 임상 안전 cutoffs가 아니다.",
+        "후보별 특이사항: CHEMBL1326069는 logS -3.939로 판정선 -4.0 근처, CHEMBL4909099·CHEMBL3471843은 hERG 위험 표시, CHEMBL3471843은 미지정 사면체 중심 1개를 가진다. 경계값 판정에는 원자료의 원래 정밀도를 사용한다."
       ],
       "figures": [
         {
-          "path": "experiment/docking/redock_overlay.png",
-          "caption": "동일 단백질 좌표계에서 본 NN1 관측 자세와 GNINA 재도킹 1위 자세. 판정은 3차원 중원자 RMSD를 사용했다.",
-          "sources": ["experiment/docking/redock.csv", "experiment/docking/redock_overlay_points.csv", "experiment/docking/gnina_protocol.json"]
+          "path": "experiment/figures/properties.png",
+          "caption": "Ro5 위반이 1개 이하인 454개 후보의 예측 용해도와 hERG 차단 확률. 세 용해도 기준을 적용하면 각각 197, 126, 84개가 남는다. hERG는 후속 검토 지표다.",
+          "sources": [
+            "experiment/properties/predictions.csv",
+            "experiment/properties/decisions.csv",
+            "experiment/properties/endpoints.json"
+          ]
         }
       ],
-      "tables": []
+      "tables": [
+        {
+          "caption": "ADMET 민감도 분석. 실제 통과 수와 가정한 통과 수를 각각 밝혔다.",
+          "headers": ["적용 대상", "시나리오", "가정한 제외 조건", "위험 표시 수", "남은 수"],
+          "rows": [
+            ["기본 표본", "참조", "추가 조건 없음", "0", "126"],
+            ["기본 표본", "hERG", "hERG ≥0.5", "44", "82"],
+            ["기본 표본", "저흡수도", "HIA_Hou <0.5", "5", "121"],
+            ["기본 표본", "いずれか", "hERG ≥0.5 또는 HIA_Hou <0.5", "49", "77"],
+            ["파일럿", "참조", "추가 조건 없음", "0", "12"],
+            ["파일럿", "hERG", "hERG ≥0.5", "4", "8"],
+            ["파일럿", "いずれか", "hERG ≥0.5 또는 HIA_Hou <0.5", "4", "8"],
+            ["최종 후보", "참조", "추가 조건 없음", "0", "3"],
+            ["최종 후보", "hERG", "hERG ≥0.5", "2", "1"],
+            ["최종 후보", "いずれか", "hERG ≥0.5 또는 HIA_Hou <0.5", "2", "1"]
+          ],
+          "sources": [
+            "experiment/properties/decisions.csv",
+            "experiment/selection/pilot.csv",
+            "experiment/selection/finalists.csv"
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "6. 확장 ChEMBL 표본",
+      "paragraphs": [
+        "보충 ChEMBL 표본 3,576개 예측 결과 925개가 Ro5와 용해도 기준을 통과했다. 기본 표본 498개 골격과 합쳐 union_scaffolds 3,758개다. 확장 제안 12개 모두 GNINA 도킹 성공, 10개가 같은 자세 기준을 통과했다.",
+        "확장 표본은 독립적 탐색 범위 평가로 두고, 최종 후보 선정에는 사전 등록된 기본 순위(검증된 활성 예측 내림차순, CNN 자세 점수 내림차순, 도킹 친화도 오름차순, ID 오름차순)를 유지했다. 확장 표본 구조는 최종 3개에 포함되지 않았다."
+      ],
+      "figures": [
+        {
+          "path": "experiment/figures/scaffold_coverage.png",
+          "caption": "원본 표본 추출 순서에 따른 고유 골격 누적 수. 기본 표본의 498개에서 확장 후 3,758개가 되었다. 제외된 구조는 골격 수에 추가하지 않았다.",
+          "sources": [
+            "experiment/data/library_audit.csv",
+            "experiment/expansion/preprocessing.csv",
+            "experiment/expansion/summary.json"
+          ]
+        }
+      ]
     }
   ]
 }

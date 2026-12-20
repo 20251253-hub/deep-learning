@@ -102,8 +102,10 @@ MAX_CELL_CHARS = 45
 # catch a caption that has become a paragraph.
 MAX_CAPTION_CHARS = 140
 MAX_BODY_CHARS = 3000
-# Above this the prose is too long to be worth rendering to find out.
-BODY_CEILING = 3600
+# Where the prose starts dragging the page count with it. Measured across the
+# runs: 4,027 characters still rendered to seven pages and 4,407 to eight, but
+# 4,457 went to eleven. Set below that step, not at the shortest run seen.
+BODY_CEILING = 4200
 PAGE_LIMIT = 20
 PAGE_TARGET = 8
 
