@@ -104,7 +104,24 @@ INSTRUCTION_VERBS = ("적는다", "적지", "적었", "지운다", "지웠", "�
 
 # For body text, the writing acts alone: a paragraph may quite properly say the
 # chemistry 해야 한다. A run pasted "ESOL 행에 Chemprop을 적지 않는다" into one.
-BODY_RULES = ("적지 않는다", "적는다", "지운다", "옮겨 적지", "넣지 않는다")
+BODY_RULES = ("적지 않는다", "적는다", "지운다", "옮겨 적지", "넣지 않는다",
+              # Three more leaked in one run, two of them into table cells:
+              # "공결정 접촉으로 적을 값은 …", "3,599.4초를 11건으로 나누지 않는다".
+              "적을 값은", "나누지 않는다", "기록된 값만 사용")
+
+# No evidence file names a single ring: structure_features.csv holds SMILES and
+# counts. Every ring name in a report was read off a SMILES by the model, and it
+# read them wrong — a quinoline called a pyridine, a triazolopyridazine called a
+# pyrimidine, and a dioxolane in a molecule whose formula has one oxygen.
+RING_NAMES = ("피리딘", "피페리딘", "피리미딘", "벤젠", "다이옥솔레인", "디옥솔란",
+              "퀴놀린", "피페라진", "티오펜", "이미다졸", "트라이아졸", "트리아졸",
+              "피라졸", "퓨란", "푸란", "인돌", "모르폴린", "아제티딘", "피롤리딘",
+              "피리다진", "피라진", "옥사졸", "싸이아졸", "티아졸")
+
+# A full stop or comma with the next word run onto it: "5,000회.MAE 0.537",
+# "CNN 자세 점수,세밀한 평가". A Korean syllable has to come first, which leaves
+# decimals alone and leaves file names like rules.json and pilot.csv alone too.
+RUN_ON = re.compile(r"(?<=[가-힣])[.,](?=[가-힣A-Za-z])")
 
 # Real Korean words that landed in place of the intended term, so no spelling
 # check would object. This is the short list of ones actually seen, not a
@@ -188,6 +205,17 @@ def repository_touched(root):
             continue  # The report is the output; untracked files are not edits.
         touched.append(path)
     return sorted(touched)
+
+
+def pilot_slots(root):
+    """The pilot's priority and exploration slots, as rules.json fixed them."""
+    try:
+        rules = json.loads((root / "experiment" / "selection" / "rules.json")
+                           .read_text(encoding="utf-8"))
+        pilot = rules["pilot"]
+        return str(pilot["priority_slots"]), str(pilot["exploration_slots"])
+    except (OSError, KeyError, ValueError):
+        return None
 
 
 def redocked_nn1_distances(root):
@@ -507,6 +535,33 @@ def verify(report_dir, root):
     if preaching:
         problems.append("a writing rule from the skill was copied into the "
                         "report: " + "; ".join(preaching[:3]))
+
+    rings = sorted({name for name in RING_NAMES if name in text})
+    result["ring_names"] = rings
+    if rings:
+        problems.append("rings are named, and no evidence file names one: "
+                        + ", ".join(rings) + " — give the counts and the SMILES")
+
+    run_on = sorted({text[max(0, m.start() - 6):m.start() + 6]
+                     for m in RUN_ON.finditer(text)})
+    result["run_on"] = run_on
+    if run_on:
+        problems.append("a full stop or comma has the next word run onto it: "
+                        + "; ".join(run_on[:4]))
+
+    # rules.json preregisters the pilot as eight priority slots and four for
+    # exploration. A run gave it six and six, which is the expansion cohort's.
+    slots = pilot_slots(root)
+    if slots:
+        for match in re.finditer(r"우선순위\D{0,8}(\d+)\D{0,24}?탐색\D{0,8}(\d+)", text):
+            near = text[max(0, match.start() - 80):match.end() + 80]
+            pair = (match.group(1), match.group(2))
+            if "파일럿" in near and pair != slots:
+                problems.append(f"the pilot is said to be {pair[0]} priority and "
+                                f"{pair[1]} exploration; rules.json preregisters "
+                                f"{slots[0]} and {slots[1]} — {pair} is the "
+                                f"expansion cohort's split")
+                break
 
     # NN1 appears twice in the contacts: the crystal pose and the redocked one.
     # A run put the redocked distances in rows labelled as the crystal.
