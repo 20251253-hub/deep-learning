@@ -46,6 +46,10 @@ ENGLISH_LEFTOVERS = ("exploration", "analysis", "results", "summary", "discussio
 MAX_COLUMNS = 5
 MAX_ROWS = 12
 MAX_CELL_CHARS = 45
+# Two informative sentences. The curated captions in experiment/figures/index.json
+# run to about a hundred characters, so the limit has to clear those and still
+# catch a caption that has become a paragraph.
+MAX_CAPTION_CHARS = 140
 MAX_BODY_CHARS = 3000
 PAGE_LIMIT = 20
 PAGE_TARGET = 8
@@ -126,6 +130,11 @@ def verify(report_dir, root):
     for section in sections:
         for figure in (section.get("figures") or []):
             used.append(figure.get("path"))
+            caption = figure.get("caption") or ""
+            if len(caption) > MAX_CAPTION_CHARS:
+                problems.append(f"the caption of figure '{Path(figure.get('path') or '?').name}' "
+                                f"runs to {len(caption)} characters; keep it under "
+                                f"{MAX_CAPTION_CHARS} and move the explanation into the text")
     result["figures_used"] = len(used)
     unknown = [p for p in used if p not in registered]
     result["figures_unregistered"] = unknown
@@ -147,6 +156,10 @@ def verify(report_dir, root):
         shape.append({"caption": table.get("caption", ""), "columns": len(headers),
                       "rows": len(rows), "longest_cell": longest})
         caption = (table.get("caption") or "?")[:24]
+        if len(table.get("caption") or "") > MAX_CAPTION_CHARS:
+            problems.append(f"the caption of table '{caption}' runs to "
+                            f"{len(table['caption'])} characters; keep it under "
+                            f"{MAX_CAPTION_CHARS} and move the explanation into the text")
         if len(headers) > MAX_COLUMNS:
             problems.append(f"table '{caption}' has {len(headers)} columns; limit is {MAX_COLUMNS}")
         if len(rows) > MAX_ROWS:
