@@ -40,7 +40,8 @@ REQUIRED_MODELS = {
 # in the report as they are.
 ENGLISH_LEFTOVERS = ("exploration", "analysis", "results", "summary", "discussion",
                      "conclusion", "overview", "methods", "flagged", "passed",
-                     "failed", "remaining", "threshold", "status", "scenario", "count")
+                     "failed", "remaining", "threshold", "status", "scenario",
+                     "count", "test", "train", "validation")
 
 MAX_COLUMNS = 5
 MAX_ROWS = 12
