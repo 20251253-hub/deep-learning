@@ -16,3 +16,7 @@ batch,run,skill_state,seconds,checker_calls,pages,body_characters,figures,tables
 5,rate15,render folded into the checker,148.3,6,8,3537,7,3,PASS,
 5,rate16,render folded into the checker,137.9,3,8,3394,7,3,PASS,
 5,rate17,render folded into the checker,260.7,5,8,3306,7,3,PASS,
+6,rate18,render folded into the checker,284.1,7,8,3976,7,4,PASS,
+6,rate19,render folded into the checker,352.9,3,9,3293,7,4,FAIL,figure path not in the registry
+6,rate20,render folded into the checker,1898.4,116,8,3000,7,4,FAIL,copied a figure into experiment/figures and repointed index.json
+6,rate21,render folded into the checker,342.6,12,8,3267,7,3,FAIL,used the copied figure path left by the previous run
