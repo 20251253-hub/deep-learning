@@ -344,6 +344,28 @@ def test_an_identifier_no_evidence_file_holds_is_caught():
     fails_with(payload, "no evidence file holds")
 
 
+def test_the_two_generation_subtractions_folded_into_one_are_caught():
+    """A run wrote "유효 763개 중 무효 437개를 걸러 760개가 되었다", which takes
+    437 away from 763 and still lands on 760. The two subtractions are
+    separate: 1,200 − 437 = 763, then 763 − 3 = 760."""
+    payload = good_report()
+    generative = next(s for s in payload["sections"] if "생성" in s["heading"])
+    generative["paragraphs"][0] = (
+        "REINVENT4의 Mol2Mol 생성 모델을 썼다. "
+        "유효 763개 중 무효 437개를 걸러 760개가 되었다. "
+        "신규 골격은 375개이고 물성까지 통과한 것은 281개다.")
+    fails_with(payload, "437 and 760 are put in one sentence")
+
+
+def test_the_kept_count_called_the_count_before_is_caught():
+    """The same run's table said 760 was the count before the seed repeats
+    came out. 760 is what is left after they do."""
+    payload = good_report()
+    generative = next(s for s in payload["sections"] if "생성" in s["heading"])
+    generative["paragraphs"][0] += " 포함 생성물 760개는 씨앗과 같은 3개 제외 전이다."
+    fails_with(payload, "760 is called the count before")
+
+
 def test_a_number_spelled_out_in_words_is_caught():
     """A run wrote 3,584 as 삼천오백팔십사, in a table cell as well as the
     prose, where every other number in the report is in digits."""

@@ -765,6 +765,24 @@ def verify(report_dir, root):
                             "different things — " + sentence.strip()[:52])
             break
 
+    # Sampling asked for 1,200, REINVENT dropped 437 invalid and wrote 763,
+    # and 3 of those repeated a seed, leaving 760. A run folded the two
+    # subtractions into one sentence — "유효 763개 중 무효 437개를 걸러 760개"
+    # — which subtracts 437 from 763 and still arrives at 760.
+    for sentence in re.split(r"(?<=다[.])\s*", prose):
+        if "437" in sentence and "760" in sentence:
+            problems.append("437 and 760 are put in one sentence; the invalid "
+                            "ones were dropped before the 763 were written, and "
+                            "the three seeds after — " + sentence.strip()[:52])
+            break
+
+    # The same run labelled 760 as the count before the seeds came out of it.
+    for match in re.finditer(r"760(.{0,24})", prose, re.S):
+        if "제외 전" in match.group(1) or "빼기 전" in match.group(1):
+            problems.append("760 is called the count before the seed repeats "
+                            "were removed; it is the count after them")
+            break
+
     # NN1 appears twice in the contacts: the crystal pose and the redocked one.
     # A run put the redocked distances in rows labelled as the crystal.
     docked = redocked_nn1_distances(root)
