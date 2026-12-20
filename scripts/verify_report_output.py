@@ -112,7 +112,15 @@ BODY_RULES = ("적지 않는다", "적는다", "지운다", "옮겨 적지", "�
               "적을 값은", "나누지 않는다", "기록된 값만 사용",
               # And again, reworded past the list: "인용할 값은 …", "섞어 쓰지
               # 않는다", "수치로 기술한다".
-              "인용할 값은", "섞어 쓰지", "수치로 기술한다", "값만 사용한다")
+              "인용할 값은", "섞어 쓰지", "수치로 기술한다", "값만 사용한다",
+              "값만을 사용", "기록값 그대로")
+
+# A standing rule about the writing, in the present: "고리 이름은 쓰지 않는다",
+# "채택한 실행의 값으로 쓰지 않는다". The verb has to be one of writing: a finding
+# may quite properly say a flag 걸리지 않는다 or a contact 보이지 않는다, and both
+# were caught when any verb would do. What the run did is past — "쓰지 않았다".
+PRESENT_RULE = re.compile(
+    r"(?:쓰|적|사용하|나누|섞|인용하|기술하|붙이|넣|옮기|제시하)지\s*않는다")
 
 # No evidence file names a single ring: structure_features.csv holds SMILES and
 # counts. Every ring name in a report was read off a SMILES by the model, and it
@@ -125,7 +133,10 @@ RING_NAMES = ("피리딘", "피페리딘", "피리미딘", "벤젠", "다이옥�
               # A run called a spiro cyclobutane a cyclohexane, and a diaryl
               # ether a ring ether, both read off the SMILES and both wrong.
               "사이클로헥산", "시클로헥산", "사이클로펜탄", "사이클로부탄",
-              "카복사마이드", "카르복사미드", "고리 에터", "고리 에테르")
+              "카복사마이드", "카르복사미드", "고리 에터", "고리 에테르",
+              # structure_features.csv counts halogens, not groups: a run read
+              # three fluorines off the SMILES and called them three CF3 groups.
+              "트리플루오로메틸", "트라이플루오로메틸", "메톡시")
 
 # A full stop or comma with the next word run onto it: "5,000회.MAE 0.537",
 # "CNN 자세 점수,세밀한 평가". A Korean syllable has to come first, which leaves
@@ -400,6 +411,10 @@ def verify(report_dir, root):
                       for t in (section.get("tables") or [])]
         for name, caption in captioned:
             found = [verb for verb in INSTRUCTION_VERBS if verb in caption]
+            # A caption carried "고리 이름은 쓰지 않는다", whose verb is in no
+            # list. Any standing rule in a caption is one too many.
+            if not found and PRESENT_RULE.search(caption):
+                found = ["~지 않는다"]
             if found:
                 preachy.append(f"{name} ({', '.join(found)})")
     result["captions_quoting_rules"] = preachy
@@ -557,6 +572,12 @@ def verify(report_dir, root):
                 # sentence about what the chemistry needs uses quite properly.
                 if any(verb in sentence for verb in BODY_RULES):
                     preaching.append(sentence.strip()[:48])
+                # Chasing each wording one at a time was losing: every rule
+                # added to the skill came back reworded. A report says what was
+                # done, in the past — "쓰지 않았다". The present "쓰지 않는다" is
+                # a standing rule, and in four places it was one of this skill's.
+                elif PRESENT_RULE.search(sentence):
+                    preaching.append(sentence.strip()[:48])
     result["writing_rules_in_body"] = preaching
     if preaching:
         problems.append("a writing rule from the skill was copied into the "
@@ -602,6 +623,18 @@ def verify(report_dir, root):
         else:
             continue
         break
+
+    # 841 records survive every exclusion; a run put it in the middle and went
+    # on subtracting 3,445 more from it, which cannot reach the 817 it then
+    # claimed. Where the paragraph names all three, 841 has to come last.
+    for paragraph in prose.split("\n"):
+        if "6,441" in paragraph and "841" in paragraph and "2,703" in paragraph:
+            if paragraph.index("841건") < paragraph.index("2,703"):
+                problems.append("841 records are left before the exclusions "
+                                "that produce them are subtracted; 841 is what "
+                                "remains after every exclusion, and 817 is the "
+                                "unique parents drawn from it")
+            break
 
     # 84 compounds cleared both expansion conditions; 810 novel scaffolds came
     # from the whole cohort. A run drew the 810 out of the 84.

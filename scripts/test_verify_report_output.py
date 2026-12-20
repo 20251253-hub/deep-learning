@@ -305,6 +305,34 @@ def test_a_caption_claiming_measured_values_is_caught():
     fails_with(payload, "nothing was measured")
 
 
+def test_a_rule_about_the_writing_is_caught_whatever_its_wording():
+    """Every rule named in the skill came back reworded. The verb is one of
+    writing and the tense is the present: that is a rule, not a finding."""
+    payload = good_report()
+    payload["sections"][0]["paragraphs"][0] += " 채택한 실행의 값으로 쓰지 않는다."
+    fails_with(payload, "writing rule")
+
+
+def test_a_finding_in_the_present_tense_is_left_alone():
+    """The first form of that check took any verb, and caught a hERG flag that
+    does not catch and a contact that is not seen. Both are findings."""
+    payload = good_report()
+    payload["sections"][0]["paragraphs"][0] += (
+        " CHEMBL1326069는 hERG 위험 표시에 걸리지 않는다."
+        " THR124 쪽 접촉은 보이지 않는다.")
+    _, problems = run(payload)
+    check(not any("writing rule" in problem for problem in problems),
+          f"these describe the compounds, not the writing: {problems}")
+
+
+def test_a_total_that_matches_no_log_is_caught():
+    """A run gave Vina's twelve records a total of 95.262 seconds. The twelve
+    rows come to 89.743 and the earlier attempt to 140.010."""
+    payload = good_report()
+    payload["sections"][1]["paragraphs"][0] += " Vina 12건 합계 95.262초였다."
+    fails_with(payload, "matches no log")
+
+
 def test_a_word_that_begins_with_the_unit_does_not_crash():
     """초기 ends with the character used for seconds, and the comma before it
     was being read as the number. The checker died on a real report."""
