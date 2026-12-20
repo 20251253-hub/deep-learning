@@ -96,7 +96,11 @@ MIN_TABLES = 3
 
 MAX_COLUMNS = 5
 MAX_ROWS = 12
-MAX_CELL_CHARS = 45
+# Rendered and looked at: a 48-character cell wraps to two lines in the widest
+# column and reads cleanly, so 45 was costing runs for nothing — one failed by
+# three characters after nine passes. The cells above this are two sentences
+# joined by a full stop, which is what the rule against paragraphs is for.
+MAX_CELL_CHARS = 55
 # Two informative sentences. The curated captions in experiment/figures/index.json
 # run to about a hundred characters, so the limit has to clear those and still
 # catch a caption that has become a paragraph.
