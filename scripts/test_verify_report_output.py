@@ -1,0 +1,161 @@
+"""Tests for the report checker the skill runs to decide a report is done.
+
+Run from the repository root:
+    python scripts/test_verify_report_output.py
+
+The generation loop stops when this checker reports PASS, so a checker that
+silently stops catching something would let a bad report through.
+"""
+import copy
+import json
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import verify_report_output as checker
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def good_report():
+    """A report that satisfies the contract, used as the base for each case."""
+    return {
+        "title": "사람 11β-HSD1 가상 스크리닝 보고서",
+        "summary": "ChEMBL 표본에서 후보를 추렸다.",
+        "sections": [
+            {"heading": "질병과 표적 선정",
+             "paragraphs": ["IIH와 사람 11β-HSD1 단백질을 표적으로 골랐다."],
+             "sources": ["experiment/target_review/comparison.csv"]},
+            {"heading": "모델과 자원 선택",
+             "paragraphs": ["Random forest와 D-MPNN을 비교했다. 용해도는 ESOL MLP, "
+                            "위험 표시는 ADMET-AI, 도킹은 GNINA로 했고 Vina는 비교만 했다."],
+             "tables": [{"caption": "모델 선정 근거",
+                         "headers": ["모델", "용도"],
+                         "rows": [["Random forest", "활성 예측"], ["GNINA", "도킹"]],
+                         "sources": ["experiment/activity/metrics.csv"]}]},
+            {"heading": "최종 후보 구조",
+             "paragraphs": ["CHEMBL4909099의 골격을 설명한다."],
+             "figures": [{"path": "experiment/figures/finalist_structures.png",
+                          "caption": "최종 후보의 구조",
+                          "sources": ["experiment/selection/finalists.csv"]}]},
+            {"heading": "탐색 범위 확장",
+             "paragraphs": ["추가 표본으로 탐색 범위를 넓혔다."]},
+        ],
+    }
+
+
+def run(payload, pages=7):
+    """Check one report, with the page count stubbed so Word is not needed."""
+    saved = checker.word_page_count
+    checker.word_page_count = lambda path: pages
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            (out / "solar_report.json").write_text(
+                json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+            (out / "final.docx").write_bytes(b"stub")
+            return checker.verify(out, ROOT)
+    finally:
+        checker.word_page_count = saved
+
+
+def check(condition, message):
+    if not condition:
+        raise AssertionError(message)
+
+
+def fails_with(payload, fragment, pages=7):
+    _, problems = run(payload, pages)
+    check(any(fragment in problem for problem in problems),
+          f"expected a problem mentioning {fragment!r}, got {problems}")
+
+
+def test_a_complete_report_passes():
+    result, problems = run(good_report())
+    check(problems == [], f"the reference report should pass, got {problems}")
+    check(result["pages"] == 7, f"page count should be reported: {result}")
+
+
+def test_missing_model_is_caught():
+    payload = good_report()
+    section = payload["sections"][1]
+    section["paragraphs"] = ["Random forest와 D-MPNN을 비교했고 GNINA로 도킹했다."]
+    fails_with(payload, "ESOL MLP")
+
+
+def test_overlong_body_is_caught():
+    payload = good_report()
+    payload["sections"][0]["paragraphs"].append("가" * (checker.MAX_BODY_CHARS + 1))
+    fails_with(payload, "budget")
+
+
+def test_wide_table_is_caught():
+    payload = good_report()
+    table = payload["sections"][1]["tables"][0]
+    table["headers"] = [f"c{i}" for i in range(checker.MAX_COLUMNS + 1)]
+    table["rows"] = [["v"] * (checker.MAX_COLUMNS + 1)]
+    fails_with(payload, "columns")
+
+
+def test_paragraph_shaped_cell_is_caught():
+    payload = good_report()
+    payload["sections"][1]["tables"][0]["rows"][0][1] = "가" * (checker.MAX_CELL_CHARS + 1)
+    fails_with(payload, "character cell")
+
+
+def test_caption_grown_into_a_paragraph_is_caught():
+    payload = good_report()
+    payload["sections"][2]["figures"][0]["caption"] = "가" * (checker.MAX_CAPTION_CHARS + 1)
+    fails_with(payload, "caption")
+
+
+def test_question_to_the_reader_is_caught():
+    payload = good_report()
+    payload["sections"][0]["paragraphs"].append("어떤 방향으로 작성할까요?")
+    fails_with(payload, "question")
+
+
+def test_unregistered_figure_is_caught():
+    payload = good_report()
+    payload["sections"][2]["figures"][0]["path"] = "experiment/figures/invented.png"
+    fails_with(payload, "index.json")
+
+
+def test_page_limit_is_enforced():
+    fails_with(good_report(), "pages", pages=checker.PAGE_LIMIT + 1)
+
+
+def test_english_left_in_the_report_is_caught():
+    payload = good_report()
+    payload["sections"][0]["paragraphs"].append("이 분석의 Results는 아래와 같다.")
+    fails_with(payload, "English")
+
+
+def test_citation_paths_are_not_read_as_english():
+    """A cited file called summary.json is not English left in the prose."""
+    payload = good_report()
+    payload["sections"][0]["sources"] = ["experiment/expansion/summary.json"]
+    _, problems = run(payload)
+    check(not any("English" in problem for problem in problems),
+          f"citation paths must not trip the English check: {problems}")
+
+
+def test_a_missing_report_is_reported():
+    with tempfile.TemporaryDirectory() as tmp:
+        _, problems = checker.verify(Path(tmp), ROOT)
+    check(any("solar_report.json" in problem for problem in problems),
+          "a missing report should be reported as such")
+
+
+def main():
+    tests = [value for name, value in sorted(globals().items()) if name.startswith("test_")]
+    for test in tests:
+        test()
+        print(f"PASS {test.__name__}")
+    print(f"{len(tests)} passed")
+
+
+if __name__ == "__main__":
+    main()

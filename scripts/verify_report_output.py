@@ -178,8 +178,10 @@ def verify(report_dir, root):
     if absent:
         problems.append(f"models that were run are missing from the report: {', '.join(absent)}")
 
+    # Bound on ASCII letters rather than \b: a Korean particle counts as a word
+    # character, so \bresults\b never matches the usual "Results는".
     leftovers = sorted({word for word in ENGLISH_LEFTOVERS
-                        if re.search(rf"\b{word}\b", prose.lower())})
+                        if re.search(rf"(?<![a-z]){word}(?![a-z])", prose.lower())})
     result["english_left_in"] = leftovers
     if leftovers:
         problems.append("English left in the Korean report: " + ", ".join(leftovers))
