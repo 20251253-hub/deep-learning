@@ -776,8 +776,12 @@ def verify(report_dir, root):
                             "the three seeds after — " + sentence.strip()[:52])
             break
 
-    # The same run labelled 760 as the count before the seeds came out of it.
-    for match in re.finditer(r"760(.{0,24})", prose, re.S):
+    # The same run labelled 760 as the count before the seeds came out of it,
+    # in a table cell rather than the prose. Fixing the sentence and leaving
+    # the table is the failure this whole checker exists to stop, so this one
+    # reads the tables too; the window is tight enough not to catch anything
+    # else that happens to mention a subtraction.
+    for match in re.finditer(r"760(.{0,40})", text, re.S):
         if "제외 전" in match.group(1) or "빼기 전" in match.group(1):
             problems.append("760 is called the count before the seed repeats "
                             "were removed; it is the count after them")
