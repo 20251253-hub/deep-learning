@@ -67,7 +67,9 @@ ENGLISH_LEFTOVERS = ("exploration", "analysis", "results", "summary", "discussio
                      "nanomolar", "median", "compute",
                      # Stage names pasted out of counts.csv into Korean prose:
                      # "Sample 512개에서 Library 512개, Ro5 454개, …".
-                     "sample", "library", "finalists", "solubility")
+                     "sample", "library", "finalists", "solubility",
+                     # A run headed a section "확장 Screening".
+                     "screening")
 
 # No evidence file records who wrote any of these, and a report credited
 # Chemprop to a person by name. A Korean name before a tool is invented.
@@ -119,7 +121,11 @@ BODY_RULES = ("적지 않는다", "적는다", "지운다", "옮겨 적지", "�
 RING_NAMES = ("피리딘", "피페리딘", "피리미딘", "벤젠", "다이옥솔레인", "디옥솔란",
               "퀴놀린", "피페라진", "티오펜", "이미다졸", "트라이아졸", "트리아졸",
               "피라졸", "퓨란", "푸란", "인돌", "모르폴린", "아제티딘", "피롤리딘",
-              "피리다진", "피라진", "옥사졸", "싸이아졸", "티아졸")
+              "피리다진", "피라진", "옥사졸", "싸이아졸", "티아졸",
+              # A run called a spiro cyclobutane a cyclohexane, and a diaryl
+              # ether a ring ether, both read off the SMILES and both wrong.
+              "사이클로헥산", "시클로헥산", "사이클로펜탄", "사이클로부탄",
+              "카복사마이드", "카르복사미드", "고리 에터", "고리 에테르")
 
 # A full stop or comma with the next word run onto it: "5,000회.MAE 0.537",
 # "CNN 자세 점수,세밀한 평가". A Korean syllable has to come first, which leaves
@@ -136,7 +142,7 @@ GARBLED = {"경전": "규칙", "판관": "판정", "매립": "임베딩",
            # by MAE, so the forest that predicts it is a regressor.
            "입체화 학교": "입체화학", "도서관": "라이브러리",
            # Chemprop is software, not a collection of compounds.
-           "화합물집": "라이브러리",
+           "화합물집": "라이브러리", "화학블": "화합물",
            "RandomForestClassifier": "RandomForestRegressor"}
 
 # The skill forbids "(기록 1건)" after a time: say what the number covers in the
@@ -210,6 +216,21 @@ def repository_touched(root):
             continue  # The report is the output; untracked files are not edits.
         touched.append(path)
     return sorted(touched)
+
+
+def pose_gate_passers(root):
+    """Docked compounds that cleared the pose criteria, read from the scores."""
+    path = root / "experiment" / "docking" / "scores.csv"
+    passed = []
+    try:
+        for row in csv.DictReader(path.open(encoding="utf-8-sig")):
+            if row.get("status") != "success":
+                continue
+            if float(row["affinity"]) < 0 and float(row["cnn_pose_score"]) >= 0.5:
+                passed.append(row["id"])
+    except (OSError, KeyError, ValueError, TypeError):
+        return []
+    return passed
 
 
 def pilot_slots(root):
@@ -567,6 +588,29 @@ def verify(report_dir, root):
                                 f"{slots[0]} and {slots[1]} — {pair} is the "
                                 f"expansion cohort's split")
                 break
+
+    # A run said three compounds were left out because their affinity was
+    # positive or they were never in the pilot. All three are in the pilot and
+    # all three cleared the gate; the final three were chosen by rank.
+    for compound in pose_gate_passers(root):
+        for spot in (m.end() for m in re.finditer(re.escape(compound), text)):
+            if "양수" in text[spot:spot + 90]:
+                problems.append(f"{compound} cleared the pose criteria with a "
+                                f"negative affinity; the report says its "
+                                f"affinity is positive")
+                break
+        else:
+            continue
+        break
+
+    # 84 compounds cleared both expansion conditions; 810 novel scaffolds came
+    # from the whole cohort. A run drew the 810 out of the 84.
+    for sentence in re.split(r"(?<=다[.])\s*", prose):
+        if "84" in sentence and "810" in sentence:
+            problems.append("84 and 810 are put in one sentence as if the "
+                            "scaffolds came from those compounds: they count "
+                            "different things — " + sentence.strip()[:52])
+            break
 
     # NN1 appears twice in the contacts: the crystal pose and the redocked one.
     # A run put the redocked distances in rows labelled as the crystal.
