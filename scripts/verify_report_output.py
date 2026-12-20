@@ -455,6 +455,13 @@ def main():
     result["problems"] = problems
     result["verdict"] = "PASS" if not problems else "FAIL"
     print(json.dumps(result, ensure_ascii=False, indent=2))
+    # One run read nine of these and stopped anyway with five problems open.
+    # The JSON alone was not enough to say the work was unfinished.
+    if problems:
+        print(f"\n보고서가 아직 완성되지 않았다. 남은 문제 {len(problems)}건:")
+        for problem in problems:
+            print(f"  - {problem}")
+        print("위 문제를 고치고 다시 렌더링한 뒤 이 명령을 다시 실행한다.")
     sys.exit(0 if not problems else 1)
 
 
