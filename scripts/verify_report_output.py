@@ -72,7 +72,14 @@ INSTRUCTION_VERBS = ("적는다", "적지", "적었", "지운다", "지웠", "�
 # check would object. This is the short list of ones actually seen, not a
 # general vocabulary: "경전" (scripture) stood for 규칙 in "Lipinski 규칙", and
 # "판관" (magistrate) for 판정. Neither has any business in this report.
-GARBLED = {"경전": "규칙", "판관": "판정"}
+GARBLED = {"경전": "규칙", "판관": "판정", "매립": "임베딩"}
+
+# The skill forbids "(기록 1건)" after a time: say what the number covers in the
+# sentence instead. A run put it back as "0.99초(1건)".
+RECORD_ASIDE = re.compile(r"초\s*\(\s*(?:기록\s*)?\d+\s*건\s*\)")
+
+# ChEMBL is spelled two ways here: the database, and an identifier in capitals.
+CHEMBL_ANY = re.compile(r"chembl", re.IGNORECASE)
 
 # Which model each library belongs to. endpoints.json lists them side by side,
 # and a run credited the solubility network to chemprop, the D-MPNN library;
@@ -350,6 +357,18 @@ def verify(report_dir, root):
     if miscounted:
         problems.append("a total is credited to the wrong number of records: "
                         + "; ".join(miscounted))
+
+    asides = sorted(set(RECORD_ASIDE.findall(prose)))
+    result["record_asides"] = asides
+    if asides:
+        problems.append("a time carries a bracketed record count; say what it "
+                        "covers in the sentence: " + ", ".join(asides))
+
+    misspelt = sorted({m.group(0) for m in CHEMBL_ANY.finditer(prose)
+                       if m.group(0) not in ("ChEMBL", "CHEMBL")})
+    result["chembl_misspelt"] = misspelt
+    if misspelt:
+        problems.append("ChEMBL is spelled " + ", ".join(misspelt))
 
     wrong_words = [f"{bad} (아마 {good})" for bad, good in GARBLED.items()
                    if bad in prose]

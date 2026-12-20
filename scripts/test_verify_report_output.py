@@ -169,6 +169,27 @@ def test_a_caption_quoting_a_writing_rule_is_caught():
     fails_with(payload, "repeats a writing rule")
 
 
+def test_a_bracketed_record_count_after_a_time_is_caught():
+    """The skill forbids "(기록 1건)"; three runs wrote it anyway."""
+    payload = good_report()
+    model_table(payload)["rows"][0][-1] = "CPU 학습 0.99초(1건)"
+    fails_with(payload, "bracketed record count")
+
+
+def test_chembl_spelled_wrong_is_caught():
+    payload = good_report()
+    payload["summary"] = "ChemBl ID로 후보를 연결한다."
+    fails_with(payload, "ChEMBL is spelled")
+
+
+def test_both_right_spellings_of_chembl_pass():
+    payload = good_report()
+    payload["summary"] = "ChEMBL 37에서 CHEMBL4235를 표적으로 골랐다."
+    _, problems = run(payload)
+    check(not any("spelled" in problem for problem in problems),
+          f"the database and an identifier must both pass: {problems}")
+
+
 def test_body_over_budget_passes_while_the_pages_hold():
     """The budget serves the page count; at eight pages it should not fire."""
     payload = good_report()
