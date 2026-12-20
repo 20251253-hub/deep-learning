@@ -202,7 +202,7 @@ def test_body_over_budget_passes_while_the_pages_hold():
 def test_body_over_budget_is_caught_once_the_pages_go_over():
     payload = good_report()
     payload["sections"][0]["paragraphs"] = ["가" * 3301]
-    fails_with(payload, "cut it to", pages=9)
+    fails_with(payload, "characters of prose", pages=9)
 
 
 def test_a_body_past_the_ceiling_is_caught_at_any_page_count():

@@ -410,13 +410,15 @@ def verify(report_dir, root):
     # characters while sitting at eight pages, which is what the budget is for.
     pages = result.get("pages")
     if body > BODY_CEILING:
-        problems.append(f"the body runs to {body} characters; {BODY_CEILING} is as "
-                        f"long as it goes whatever the page count")
+        problems.append(f"the body runs to {body} characters; delete "
+                        f"{body - BODY_CEILING} characters of prose — "
+                        f"{BODY_CEILING} is as long as it goes whatever the page count")
     elif body > MAX_BODY_CHARS and (pages is None or pages > PAGE_TARGET):
         reason = ("the page count could not be measured" if pages is None
                   else f"the report spans {pages} pages, over the {PAGE_TARGET} wanted")
-        problems.append(f"the body runs to {body} characters and {reason}; cut it "
-                        f"to {MAX_BODY_CHARS}")
+        problems.append(f"the body runs to {body} characters and {reason}; delete "
+                        f"{body - MAX_BODY_CHARS} characters of prose, keeping "
+                        f"every figure and table")
 
     return result, problems
 
