@@ -160,6 +160,19 @@ def test_a_caption_quoting_a_writing_rule_is_caught():
     fails_with(payload, "repeats a writing rule")
 
 
+def test_a_rule_moved_into_the_past_tense_is_still_caught():
+    payload = good_report()
+    model_table(payload)["caption"] = "사용한 모델. 소요시간은 기록된 값만 적었다."
+    fails_with(payload, "repeats a writing rule")
+
+
+def test_a_word_standing_in_for_another_is_caught():
+    """A summary opened with 경전 where Lipinski 규칙 was meant."""
+    payload = good_report()
+    payload["summary"] = "ChEMBL 표본에서 경전과 용해도 필터로 126개를 추렸다."
+    fails_with(payload, "a word landed where another was meant")
+
+
 def test_a_plain_caption_is_left_alone():
     payload = good_report()
     payload["sections"][2]["figures"][0]["caption"] = (

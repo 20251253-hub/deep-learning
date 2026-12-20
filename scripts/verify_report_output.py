@@ -57,7 +57,16 @@ SECONDS = re.compile(r"([\d,]+(?:\.\d+)?)\s*초")
 # instructions for writing the report, and a run copied one into a caption.
 # Only verbs about the act of writing. "넣지 않았다" and the like describe what
 # a figure counts, so they are left out: one run used that about its scaffolds.
-INSTRUCTION_VERBS = ("적는다", "적지", "지운다", "밝힌다", "해야", "말라")
+# The past tense is here because a run moved the rule into it to get past the
+# present-tense list: "소요시간은 기록된 값만 적었다" is still the rule, not a caption.
+INSTRUCTION_VERBS = ("적는다", "적지", "적었", "지운다", "지웠", "밝힌다",
+                     "해야", "말라")
+
+# Real Korean words that landed in place of the intended term, so no spelling
+# check would object. This is the short list of ones actually seen, not a
+# general vocabulary: "경전" (scripture) stood for 규칙 in "Lipinski 규칙", and
+# "판관" (magistrate) for 판정. Neither has any business in this report.
+GARBLED = {"경전": "규칙", "판관": "판정"}
 
 MAX_COLUMNS = 5
 MAX_ROWS = 12
@@ -275,6 +284,13 @@ def verify(report_dir, root):
     if repeats:
         problems.append("passages repeat each other almost word for word: "
                         + "; ".join(repeats))
+
+    wrong_words = [f"{bad} (아마 {good})" for bad, good in GARBLED.items()
+                   if bad in prose]
+    result["garbled_words"] = wrong_words
+    if wrong_words:
+        problems.append("a word landed where another was meant: "
+                        + ", ".join(wrong_words))
 
     overlong = sorted(set(LONG_DECIMAL.findall(prose)))
     result["unrounded_numbers"] = overlong
