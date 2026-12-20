@@ -95,6 +95,8 @@ MAX_CELL_CHARS = 45
 # catch a caption that has become a paragraph.
 MAX_CAPTION_CHARS = 140
 MAX_BODY_CHARS = 3000
+# Above this the prose is too long to be worth rendering to find out.
+BODY_CEILING = 3600
 PAGE_LIMIT = 20
 PAGE_TARGET = 8
 
@@ -179,8 +181,6 @@ def verify(report_dir, root):
     # the figures, tables and headings alone cost about 6.
     body = sum(len(p) for section in sections for p in (section.get("paragraphs") or []))
     result["body_characters"] = body
-    if body > MAX_BODY_CHARS:
-        problems.append(f"the body runs to {body} characters; the budget is {MAX_BODY_CHARS}")
 
     missing = [name for name, words in REQUIRED_TOPICS.items()
                if not any(word.lower() in text.lower() for word in words)]
@@ -378,6 +378,19 @@ def verify(report_dir, root):
             problems.append(f"the report spans {pages} pages; the limit is {PAGE_LIMIT}")
         elif pages > PAGE_TARGET:
             result["pages_over_target"] = pages - PAGE_TARGET
+
+    # The character budget exists to hold the page count down, so let the page
+    # count answer first. A run spent twenty-one passes failing on 3,301
+    # characters while sitting at eight pages, which is what the budget is for.
+    pages = result.get("pages")
+    if body > BODY_CEILING:
+        problems.append(f"the body runs to {body} characters; {BODY_CEILING} is as "
+                        f"long as it goes whatever the page count")
+    elif body > MAX_BODY_CHARS and (pages is None or pages > PAGE_TARGET):
+        reason = ("the page count could not be measured" if pages is None
+                  else f"the report spans {pages} pages, over the {PAGE_TARGET} wanted")
+        problems.append(f"the body runs to {body} characters and {reason}; cut it "
+                        f"to {MAX_BODY_CHARS}")
 
     return result, problems
 

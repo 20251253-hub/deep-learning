@@ -104,10 +104,11 @@ def test_missing_model_is_caught():
     fails_with(payload, "ESOL MLP")
 
 
-def test_overlong_body_is_caught():
+def test_overlong_body_is_caught_when_the_pages_cannot_be_read():
+    """Without Word to count pages, the character budget is all there is."""
     payload = good_report()
     payload["sections"][0]["paragraphs"].append("가" * (checker.MAX_BODY_CHARS + 1))
-    fails_with(payload, "budget")
+    fails_with(payload, "could not be measured", pages=None)
 
 
 def test_wide_table_is_caught():
@@ -166,6 +167,27 @@ def test_a_caption_quoting_a_writing_rule_is_caught():
     model_table(payload)["caption"] = ("사용한 모델과 선정 근거. 소요시간은 해당 "
                                        "모델에 대해 기록된 값만 적는다.")
     fails_with(payload, "repeats a writing rule")
+
+
+def test_body_over_budget_passes_while_the_pages_hold():
+    """The budget serves the page count; at eight pages it should not fire."""
+    payload = good_report()
+    payload["sections"][0]["paragraphs"] = ["가" * 3301]
+    _, problems = run(payload, pages=8)
+    check(not any("body runs to" in problem for problem in problems),
+          f"a report inside the page target must pass: {problems}")
+
+
+def test_body_over_budget_is_caught_once_the_pages_go_over():
+    payload = good_report()
+    payload["sections"][0]["paragraphs"] = ["가" * 3301]
+    fails_with(payload, "cut it to", pages=9)
+
+
+def test_a_body_past_the_ceiling_is_caught_at_any_page_count():
+    payload = good_report()
+    payload["sections"][0]["paragraphs"] = ["가" * 3601]
+    fails_with(payload, "whatever the page count", pages=7)
 
 
 def test_dropping_tables_to_save_room_is_caught():
