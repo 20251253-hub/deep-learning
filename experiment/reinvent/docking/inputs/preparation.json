@@ -1,0 +1,38 @@
+{
+  "pdb": "2ILT",
+  "chain": "A",
+  "cofactor": "NAP A901 retained rigidly",
+  "ligand": "NN1 A902",
+  "removed": "crystal waters and two remote nickel sites",
+  "receptor_pH": 7.4,
+  "native_smiles": "CC(C)(Oc1ccc(F)cc1Cl)C(=O)N[C@@H]1[C@@H]2C[C@@H]3C[C@H]1C[C@@](S(C)(=O)=O)(C3)C2",
+  "center_A": [
+    64.85637931034483,
+    102.90917241379312,
+    46.06541379310344
+  ],
+  "size_A": [
+    22,
+    22,
+    22
+  ],
+  "protein_pdbqt_atoms": 2582,
+  "cofactor_pdbqt_atoms": 55,
+  "native_heavy_atoms": 29,
+  "seed": 20261203,
+  "vina_exhaustiveness": 16,
+  "packages": {
+    "rdkit": "2026.9.3",
+    "numpy": "2.4.6",
+    "meeko": "0.8.0",
+    "openbabel-wheel": "3.1.1.23",
+    "gemmi": "0.7.5",
+    "scipy": "1.17.1"
+  },
+  "receptor_source_sha256": {
+    "2ILT.pdb": "f3c9a7d12718944d7c9774b850d72d1a6701cf73e4fc3ddbf1b77cdf0e960421",
+    "NAP_observed.sdf": "c72ca715823a8242f92ffaaed7d0dd4f19a5aa92c5095b4057d2766c6d87fa67",
+    "NN1_observed.sdf": "0042ef56694d81ee1e01af548a02ca3ce66428a4decb08f4863fe2c5001d9df9"
+  },
+  "frozen_receptor_sha256": "ae66425c57cee784b5f522f34a2272a5740981eab959a879dd520f2fa0e44e39"
+}

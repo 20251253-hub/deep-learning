@@ -101,6 +101,16 @@ def good_report():
                          "headers": ["단계", "수"],
                          "rows": [["유효하고 새로운 구조", "760"]],
                          "sources": ["experiment/reinvent/summary.json"]}]},
+            {"heading": "생성 구조의 도킹",
+             "paragraphs": ["281개 중 상위 3개를 선별과 같은 설정으로 도킹했다. "
+                            "이 배치의 NN1 재도킹 RMSD는 1.2489Å이었다. "
+                            "REINVENT_0111은 −8.9742 kcal/mol을 받았다. "
+                            "예측을 본 뒤 고른 추림이다.",
+                            filler("생성 구조 도킹")],
+             "tables": [{"caption": "생성 구조 도킹 결과",
+                         "headers": ["ID", "친화도"],
+                         "rows": [["REINVENT_0111", "-8.9742"]],
+                         "sources": ["experiment/reinvent/docking_summary.json"]}]},
         ],
     }
 
@@ -381,6 +391,14 @@ def test_the_generation_table_without_the_kept_count_is_caught():
     generative = next(s for s in payload["sections"] if "생성" in s["heading"])
     generative["tables"][0]["rows"] = [["출력", "763"]]
     fails_with(payload, "no row for the 760 structures")
+
+
+def test_the_old_no_docking_limitation_left_in_is_caught():
+    """Before the three were docked, the skill told the report to call that a
+    limitation. The sentence is exactly what a later run copies forward."""
+    payload = good_report()
+    payload["sections"][-1]["paragraphs"][0] += " 생성 분자는 도킹하지 않았다."
+    fails_with(payload, "says the generated structures were not docked")
 
 
 def test_a_number_spelled_out_in_words_is_caught():

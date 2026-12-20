@@ -1,0 +1,4 @@
+id,input_smiles,formal_charge,n_unassigned_tetrahedral_centres,unassigned_input_atom_indices_1based,embedded_isomeric_smiles
+REINVENT_0111,Cn1c(CC(=O)N2C[C@@H](N)C3(CCC3)C2)cc2cccnc21,0,0,,Cn1c(CC(=O)N2C[C@@H](N)C3(CCC3)C2)cc2cccnc21
+REINVENT_0011,CN(CCc1ccccn1)C1COC2(CCN(CCO)CC2)C1,0,1,11,CN(CCc1ccccn1)[C@@H]1COC2(CCN(CCO)CC2)C1
+REINVENT_0752,COC(=O)c1cccc(C(=O)N2CC(N)C3(CCC3)C2)n1,0,1,14,COC(=O)c1cccc(C(=O)N2C[C@H](N)C3(CCC3)C2)n1

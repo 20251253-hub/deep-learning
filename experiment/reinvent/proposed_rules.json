@@ -1,0 +1,39 @@
+{
+  "rule": "property_pass and novel_scaffold, then pred_pIC50 descending, ties broken on id ascending",
+  "selected_after_prediction": true,
+  "note": "GNINA takes minutes a ligand on four CPU cores, so only the top of the generated set is docked. This is a shortlist for a pocket check, not a held-out test.",
+  "eligible": 281,
+  "docked": 3,
+  "chosen": [
+    {
+      "id": "REINVENT_0111",
+      "smiles": "Cn1c(CC(=O)N2C[C@@H](N)C3(CCC3)C2)cc2cccnc21",
+      "pred_pIC50": 8.0432,
+      "pred_logS": -3.0849,
+      "scaffold": "O=C(Cc1cc2cccnc2[nH]1)N1CCC2(CCC2)C1",
+      "tanimoto_to_input": 0.6447,
+      "train_max_tanimoto": 0.2366,
+      "input_smiles": "N[C@H]1CN(C(=O)Cc2ccc3cccnc3c2)CC12CCC2"
+    },
+    {
+      "id": "REINVENT_0011",
+      "smiles": "CN(CCc1ccccn1)C1COC2(CCN(CCO)CC2)C1",
+      "pred_pIC50": 7.9576,
+      "pred_logS": -1.7849,
+      "scaffold": "c1ccc(CCNC2COC3(CCNCC3)C2)nc1",
+      "tanimoto_to_input": 0.5652,
+      "train_max_tanimoto": 0.2198,
+      "input_smiles": "CN(Cc1ccccn1)C1COC2(CCN(Cc3cccnc3)CC2)C1"
+    },
+    {
+      "id": "REINVENT_0752",
+      "smiles": "COC(=O)c1cccc(C(=O)N2CC(N)C3(CCC3)C2)n1",
+      "pred_pIC50": 7.9416,
+      "pred_logS": -2.0921,
+      "scaffold": "O=C(c1ccccn1)N1CCC2(CCC2)C1",
+      "tanimoto_to_input": 0.4235,
+      "train_max_tanimoto": 0.3077,
+      "input_smiles": "N[C@H]1CN(C(=O)Cc2ccc3cccnc3c2)CC12CCC2"
+    }
+  ]
+}

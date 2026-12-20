@@ -40,6 +40,9 @@ REQUIRED_EVIDENCE = {
     # not reported the sampling or what came out of it.
     "생성 모델": ("REINVENT", "Mol2Mol", "760"),
     "생성 구조의 신규성": ("375", "281"),
+    # The three that went to GNINA, and the finalist they can be read against.
+    "생성 구조의 도킹": ("REINVENT_0111", "8.9742", "1.2489"),
+    "생성 구조 도킹의 한계": ("3개", "281"),
 }
 
 # A cell left as a dash in the column the marking scheme is about. Seven rows
@@ -221,7 +224,7 @@ LIBRARY_OWNERS = {"chemprop": ("d-mpnn", "dmpnn"),
 # The report needs a table for each thing it has to establish: the models and
 # what they cost, the finalists' predictions, their structures, the contacts
 # they make in the pocket, the ADMET sensitivity, and the expansion funnel.
-MIN_TABLES = 7
+MIN_TABLES = 8
 
 MAX_COLUMNS = 5
 MAX_ROWS = 12
@@ -530,7 +533,8 @@ def verify(report_dir, root):
                         f"least {MIN_TABLES} — the models and their cost, the "
                         f"finalists' predictions, their structures, the contacts "
                         f"in the pocket, the ADMET scenarios, the expansion funnel, "
-                        f"what the generative model produced")
+                        f"what the generative model produced, how the three "
+                        f"generated structures docked")
     shape = []
     for table in all_tables:
         headers = table.get("headers") or []
@@ -811,6 +815,17 @@ def verify(report_dir, root):
                             "760 structures that were kept, though the text and "
                             "the figure caption both rest on that number")
         break
+
+    # The generated structures were docked after all. Until they were, the
+    # skill told the report to call that a limitation, and the sentence is
+    # exactly the kind a later run copies forward from an earlier draft.
+    for sentence in re.split(r"(?<=다[.])\s*", text):
+        if "생성" not in sentence and "REINVENT" not in sentence:
+            continue
+        if re.search(r"도킹(?:을|은|도|하지)?\s*(?:하지\s*않|안\s*했|없이|못\s*했)", sentence):
+            problems.append("the report says the generated structures were not "
+                            "docked; three of them were — " + sentence.strip()[:52])
+            break
 
     # NN1 appears twice in the contacts: the crystal pose and the redocked one.
     # A run put the redocked distances in rows labelled as the crystal.

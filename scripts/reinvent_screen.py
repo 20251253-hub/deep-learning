@@ -155,7 +155,9 @@ def main():
     audit.to_csv(OUT / "generated.csv", index=False)
 
     kept = audit[audit.status == "included"].reset_index(drop=True)
-    kept.insert(0, "id", [f"REINVENT-{i + 1:04d}" for i in range(len(kept))])
+    # Underscore, not hyphen: docking_gnina.py puts the identifier straight
+    # into a file name and rejects anything but letters, digits and underscore.
+    kept.insert(0, "id", [f"REINVENT_{i + 1:04d}" for i in range(len(kept))])
 
     covered = primary_scaffolds()
     kept["novel_scaffold"] = [s not in covered for s in kept.scaffold]

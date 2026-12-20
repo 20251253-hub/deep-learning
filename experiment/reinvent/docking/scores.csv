@@ -1,0 +1,4 @@
+id,engine,status,affinity,cnn_pose_score,cnn_affinity,pose_sdf,nposes,elapsed_s,error,request_sha256,pose_sha256
+REINVENT_0111,GNINA,success,-8.97416,0.7692945004,6.5187835693,experiment/reinvent/docking/poses/REINVENT_0111.sdf,5,297.261,,e4be8aa9e136cf2cebea4910ead8d08ff50dc5ec0a10ea83e90a11bd81b1426d,103c4edbf3d393dedfc371d573b3cf1ce28012c9099530e6271adb28e998bb9b
+REINVENT_0011,GNINA,success,-7.7135,0.7354732752,6.4282121658,experiment/reinvent/docking/poses/REINVENT_0011.sdf,5,334.417,,6de768d33d2c803fc86e21615c39151f4ba5d640fec5a19412ca01ff3a01bc46,f5291227109754bb16396f3d183d61e20743ed2f694796e038f7b432e0c62751
+REINVENT_0752,GNINA,success,-8.59615,0.8277842999,6.4130363464,experiment/reinvent/docking/poses/REINVENT_0752.sdf,5,374.278,,28c55fd0b35b30d23f74ad179390a8f8565720ae3ee3b011bfd050204bb46462,c0cf114c8d0dc664a377052f717c400202b67cc66d8d3e8be1e09037dca30273

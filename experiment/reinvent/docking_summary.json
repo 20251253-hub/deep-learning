@@ -1,0 +1,72 @@
+{
+  "docked": 3,
+  "docking_success": 3,
+  "pose_criteria_pass": 3,
+  "elapsed_total_s": 1005.956,
+  "redock_rmsd_A": 1.2489,
+  "redock_matches_primary": true,
+  "selection_rule": "property_pass and novel_scaffold, then pred_pIC50 descending, ties broken on id ascending",
+  "eligible_before_selection": 281,
+  "generated": [
+    {
+      "id": "REINVENT_0111",
+      "status": "success",
+      "affinity_kcal_mol": -8.9742,
+      "cnn_pose_score": 0.7693,
+      "cnn_affinity": 6.5188,
+      "elapsed_s": 297.261,
+      "pose_criteria_pass": true,
+      "contacts": 13,
+      "contacts_shared_with_NN1_crystal": 12,
+      "pred_pIC50": 8.0432,
+      "pred_logS": -3.0849,
+      "tanimoto_to_seed": 0.6447,
+      "seed_smiles": "N[C@H]1CN(C(=O)Cc2ccc3cccnc3c2)CC12CCC2"
+    },
+    {
+      "id": "REINVENT_0011",
+      "status": "success",
+      "affinity_kcal_mol": -7.7135,
+      "cnn_pose_score": 0.7355,
+      "cnn_affinity": 6.4282,
+      "elapsed_s": 334.417,
+      "pose_criteria_pass": true,
+      "contacts": 12,
+      "contacts_shared_with_NN1_crystal": 10,
+      "pred_pIC50": 7.9576,
+      "pred_logS": -1.7849,
+      "tanimoto_to_seed": 0.5652,
+      "seed_smiles": "CN(Cc1ccccn1)C1COC2(CCN(Cc3cccnc3)CC2)C1"
+    },
+    {
+      "id": "REINVENT_0752",
+      "status": "success",
+      "affinity_kcal_mol": -8.5961,
+      "cnn_pose_score": 0.8278,
+      "cnn_affinity": 6.413,
+      "elapsed_s": 374.278,
+      "pose_criteria_pass": true,
+      "contacts": 13,
+      "contacts_shared_with_NN1_crystal": 12,
+      "pred_pIC50": 7.9416,
+      "pred_logS": -2.0921,
+      "tanimoto_to_seed": 0.4235,
+      "seed_smiles": "N[C@H]1CN(C(=O)Cc2ccc3cccnc3c2)CC12CCC2"
+    }
+  ],
+  "finalists_same_protocol": {
+    "CHEMBL1326069": {
+      "affinity_kcal_mol": -6.9727,
+      "cnn_pose_score": 0.743
+    },
+    "CHEMBL3471843": {
+      "affinity_kcal_mol": -8.708,
+      "cnn_pose_score": 0.6635
+    },
+    "CHEMBL4909099": {
+      "affinity_kcal_mol": -9.0192,
+      "cnn_pose_score": 0.8093
+    }
+  },
+  "note": "Same receptor, same pocket water HOH A1010 and the same GNINA settings as the screen's own docking; the protocol file in this run directory has to equal the validated one or the run refuses to start. Affinities and pose scores are model output, not measurements."
+}

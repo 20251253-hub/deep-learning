@@ -195,6 +195,65 @@ def reinvent():
                 f"예측값이다. 모두 예측값이며 측정된 적이 없다.", sources)
 
 
+def reinvent_docking():
+    """How the generated structures sit in the pocket next to the finalists."""
+    sources = ["reinvent/docking_summary.json", "reinvent/docking/scores.csv",
+               "docking/scores.csv"]
+    facts = json.loads((EXPT / sources[0]).read_text(encoding="utf-8"))
+    assert facts["pose_criteria_pass"] == len(facts["generated"])
+
+    made = facts["generated"]
+    chosen = facts["finalists_same_protocol"]
+    labels = [r["id"].replace("REINVENT_", "R") for r in made] + list(chosen)
+    affinity = ([r["affinity_kcal_mol"] for r in made]
+                + [v["affinity_kcal_mol"] for v in chosen.values()])
+    pose = ([r["cnn_pose_score"] for r in made]
+            + [v["cnn_pose_score"] for v in chosen.values()])
+    colours = [TEAL] * len(made) + [ORANGE] * len(chosen)
+
+    fig, (left, right) = plt.subplots(1, 2, figsize=(6.9, 2.9), layout="constrained")
+
+    order = np.argsort(affinity)
+    positions = np.arange(len(labels))
+    left.barh(positions, [affinity[i] for i in order],
+              color=[colours[i] for i in order], height=.62)
+    left.set_yticks(positions, [labels[i] for i in order], fontsize=8)
+    # The bars run leftwards from zero, so the value sits inside the bar at
+    # the zero end; put at the bar's tip it lands on top of the tick labels.
+    for position, index in zip(positions, order):
+        left.annotate(f"{affinity[index]:.2f}", (0, position),
+                      xytext=(-5, 0), textcoords="offset points", fontsize=7.5,
+                      ha="right", va="center", color="white")
+    left.set(xlabel="GNINA affinity (kcal/mol)", title="Affinity in the same pocket")
+    left.grid(axis="x", alpha=.16)
+    axes_style(left)
+
+    shared = [r["contacts_shared_with_NN1_crystal"] for r in made]
+    total = [r["contacts"] for r in made]
+    spots = np.arange(len(made))
+    right.bar(spots, total, color=LIGHT, width=.6, label="All contacts")
+    right.bar(spots, shared, color=TEAL, width=.6,
+              label="Also made by the co-crystal ligand")
+    for spot, (part, whole) in enumerate(zip(shared, total)):
+        right.annotate(f"{part}/{whole}", (spot, whole), xytext=(0, 3),
+                       textcoords="offset points", ha="center", fontsize=8)
+    right.set_xticks(spots, [r["id"].replace("REINVENT_", "R") for r in made],
+                     fontsize=8)
+    right.set(ylabel="Pocket contacts", title="Contacts shared with NN1")
+    right.set_ylim(0, max(total) + 7)
+    right.legend(frameon=False, fontsize=7.5, loc="upper center",
+                 handletextpad=.4, borderpad=.1)
+    right.grid(axis="y", alpha=.16)
+    axes_style(right)
+
+    names = ", ".join(r["id"] for r in made)
+    return save(fig, "reinvent_docking.png",
+                f"생성 구조 {len(made)}개({names})를 선별과 같은 수용체·결정수·GNINA 설정으로 "
+                f"도킹한 결과. 주황은 선별이 고른 최종 후보 3개의 같은 프로토콜 값이다. "
+                f"오른쪽은 각 자세의 포켓 접촉 중 공결정 리간드 NN1도 만드는 잔기의 수다. "
+                f"모두 계산값이며 측정된 적이 없다.", sources)
+
+
 def structures():
     sources = ["selection/finalists.csv", "properties/predictions.csv"]
     candidates = read(sources[0])[["id", "smiles"]]
@@ -280,6 +339,8 @@ def main():
     if (EXPT / "selection/finalists.csv").exists():
         rendered.extend([structures(), docking_scatter()])
     if (EXPT / "reinvent/summary.json").exists(): rendered.append(reinvent())
+    if (EXPT / "reinvent/docking_summary.json").exists():
+        rendered.append(reinvent_docking())
     rendered = [r for r in rendered if r]
     (OUT / "index.json").write_text(json.dumps(rendered, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print([r["file"] for r in rendered])

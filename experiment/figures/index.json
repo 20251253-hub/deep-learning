@@ -72,10 +72,20 @@
     "file": "experiment/figures/reinvent_space.png",
     "caption_ko": "REINVENT4 Mol2Mol이 최종 후보 3개에서 생성한 분자 760개의 예측 활성과 씨앗 구조와의 유사도. 녹색은 기본 표본에 없던 골격 518개다. 주황 표시는 선별이 고른 후보 3개의 예측값이다. 모두 예측값이며 측정된 적이 없다.",
     "source_sha256": {
-      "experiment/reinvent/scored.csv": "ccf2bae6a6996c3e3cb982e6e3e1e393e6c00e5b2fde4541fc7457589001b192",
+      "experiment/reinvent/scored.csv": "d28ed83d67e1eb1908e6a4e6ef8e912efbfb80ef04e4a51390b2a297b2225cbc",
       "experiment/reinvent/summary.json": "8146691d1854e7bb6d9e5345f91bff650dd5e9b1ec263d2413a611f4e4f812e8",
       "experiment/selection/finalists.csv": "8c77f515ba968bc741262d4e0d9ffecfc7128ba525624278875711a5f79f3265"
     },
     "figure_sha256": "cf3b766960a3414532c749111b8c7774b6efd102ac59bd704f1479795ef919ce"
+  },
+  {
+    "file": "experiment/figures/reinvent_docking.png",
+    "caption_ko": "생성 구조 3개(REINVENT_0111, REINVENT_0011, REINVENT_0752)를 선별과 같은 수용체·결정수·GNINA 설정으로 도킹한 결과. 주황은 선별이 고른 최종 후보 3개의 같은 프로토콜 값이다. 오른쪽은 각 자세의 포켓 접촉 중 공결정 리간드 NN1도 만드는 잔기의 수다. 모두 계산값이며 측정된 적이 없다.",
+    "source_sha256": {
+      "experiment/reinvent/docking_summary.json": "4a4d2a0132a33d47d06892720efb41eab764debb1603fde71c786dbd2b86279d",
+      "experiment/reinvent/docking/scores.csv": "8b20626d1d2051e29b8dad653b314a11364d497112dcbdd3689fde7537075999",
+      "experiment/docking/scores.csv": "7df80dee708e9f7fd48939b078e04127c0ce2199eacd91bed6a078b289220d31"
+    },
+    "figure_sha256": "5b82d27021e233a1c177b637fd1d45221885689dcbc6170d466f1a79f13dff7f"
   }
 ]
