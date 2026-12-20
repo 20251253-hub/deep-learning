@@ -53,6 +53,12 @@ LONG_DECIMAL = re.compile(rf"\d+\.\d{{{MAX_DECIMALS + 1},}}")
 
 SECONDS = re.compile(r"([\d,]+(?:\.\d+)?)\s*초")
 
+# A caption says what the reader is looking at. These verbs belong to the
+# instructions for writing the report, and a run copied one into a caption.
+# Only verbs about the act of writing. "넣지 않았다" and the like describe what
+# a figure counts, so they are left out: one run used that about its scaffolds.
+INSTRUCTION_VERBS = ("적는다", "적지", "지운다", "밝힌다", "해야", "말라")
+
 MAX_COLUMNS = 5
 MAX_ROWS = 12
 MAX_CELL_CHARS = 45
@@ -159,6 +165,21 @@ def verify(report_dir, root):
                 problems.append(f"the caption of figure '{Path(figure.get('path') or '?').name}' "
                                 f"runs to {len(caption)} characters; keep it under "
                                 f"{MAX_CAPTION_CHARS} and move the explanation into the text")
+    preachy = []
+    for section in sections:
+        captioned = [(Path(f.get("path") or "?").name, f.get("caption") or "")
+                     for f in (section.get("figures") or [])]
+        captioned += [(t.get("caption", "")[:20], t.get("caption", ""))
+                      for t in (section.get("tables") or [])]
+        for name, caption in captioned:
+            found = [verb for verb in INSTRUCTION_VERBS if verb in caption]
+            if found:
+                preachy.append(f"{name} ({', '.join(found)})")
+    result["captions_quoting_rules"] = preachy
+    if preachy:
+        problems.append("a caption repeats a writing rule instead of describing "
+                        "what is shown: " + "; ".join(preachy))
+
     result["figures_used"] = len(used)
     # Every rendered figure is evidence that was computed for the report, and
     # the figures are marked. Dropping one is not a way to save a page.

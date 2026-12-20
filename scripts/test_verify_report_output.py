@@ -152,6 +152,23 @@ def test_raw_float_copied_from_a_record_is_caught():
     fails_with(payload, "decimals")
 
 
+def test_a_caption_quoting_a_writing_rule_is_caught():
+    """A run captioned its model table with the rule it had just followed."""
+    payload = good_report()
+    model_table(payload)["caption"] = ("사용한 모델과 선정 근거. 소요시간은 해당 "
+                                       "모델에 대해 기록된 값만 적는다.")
+    fails_with(payload, "repeats a writing rule")
+
+
+def test_a_plain_caption_is_left_alone():
+    payload = good_report()
+    payload["sections"][2]["figures"][0]["caption"] = (
+        "단계별 후보 수를 나타낸다. 판정은 3차원 중원자 RMSD를 사용했다.")
+    _, problems = run(payload)
+    check(not any("writing rule" in problem for problem in problems),
+          f"a descriptive caption must pass: {problems}")
+
+
 def test_one_model_wearing_another_model_s_elapsed_time_is_caught():
     """A run put the docking total on the property predictor, which has none."""
     payload = good_report()
