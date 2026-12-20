@@ -325,6 +325,22 @@ def test_a_finding_in_the_present_tense_is_left_alone():
           f"these describe the compounds, not the writing: {problems}")
 
 
+def test_an_identifier_no_evidence_file_holds_is_caught():
+    """A run listed the expansion arm as CHEMBL5027135 and CHEMBL92978, where
+    the evidence holds CHEMBL5027355 and CHEMBL9298. A grader can look one up."""
+    payload = good_report()
+    payload["sections"][0]["paragraphs"][0] += " 통과 ID는 CHEMBL5027135였다."
+    fails_with(payload, "no evidence file holds")
+
+
+def test_a_number_spelled_out_in_words_is_caught():
+    """A run wrote 3,584 as 삼천오백팔십사, in a table cell as well as the
+    prose, where every other number in the report is in digits."""
+    payload = good_report()
+    payload["sections"][0]["paragraphs"][0] += " 표본은 삼천오백팔십사 개였다."
+    fails_with(payload, "spelled out in words")
+
+
 def test_an_english_word_nobody_listed_is_caught():
     """The check named the words already seen and so missed every word not yet
     seen. A report carried extrapol, translate, Operational and IDs."""

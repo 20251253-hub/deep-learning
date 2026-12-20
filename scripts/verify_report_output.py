@@ -183,6 +183,10 @@ GARBLED = {"경전": "규칙", "판관": "판정", "매립": "임베딩",
            "입체화 학교": "입체화학", "도서관": "라이브러리",
            # Chemprop is software, not a collection of compounds.
            "화합물집": "라이브러리", "화학블": "화합물",
+           # 11β-HSD1 makes cortisol from cortisone. It is 11β-HSD2 that
+           # inactivates cortisol, and a run had the direction backwards.
+           "코르티솔을 불활성화": "코르티손에서 코르티솔을 재생",
+           "코티솔을 불활성화": "코티손에서 코티솔을 재생",
            "RandomForestClassifier": "RandomForestRegressor"}
 
 # The skill forbids "(기록 1건)" after a time: say what the number covers in the
@@ -256,6 +260,20 @@ def repository_touched(root):
             continue  # The report is the output; untracked files are not edits.
         touched.append(path)
     return sorted(touched)
+
+
+def known_identifiers(root):
+    """Every ChEMBL identifier that appears anywhere in the evidence."""
+    found = set()
+    for path in (root / "experiment").rglob("*"):
+        if path.suffix.lower() not in (".csv", ".json") or not path.is_file():
+            continue
+        try:
+            found.update(re.findall(r"CHEMBL\d+",
+                                    path.read_text(encoding="utf-8", errors="ignore")))
+        except OSError:
+            continue
+    return found
 
 
 def pose_gate_passers(root):
@@ -672,6 +690,26 @@ def verify(report_dir, root):
         else:
             continue
         break
+
+    # A run listed the expansion arm as CHEMBL5027135 and CHEMBL92978, where
+    # the evidence holds CHEMBL5027355 and CHEMBL9298. A grader can look an
+    # identifier up, so every one in the report has to be in the evidence.
+    known = known_identifiers(root)
+    if known:
+        invented_ids = sorted({cid for cid in re.findall(r"CHEMBL\d+", text)
+                               if cid not in known})
+        result["identifiers_not_in_evidence"] = invented_ids
+        if invented_ids:
+            problems.append("identifiers appear that no evidence file holds: "
+                            + ", ".join(invented_ids[:6]))
+
+    # Numbers are written in digits everywhere else; one run spelled 3,584 out
+    # in Korean words, in a table cell as well as in the prose.
+    spelled = re.findall(r"[일이삼사오육칠팔구십백]{2,}[천만][일이삼사오육칠팔구십백]{2,}",
+                         text)
+    if spelled:
+        problems.append("a count is spelled out in words where every other "
+                        "number is in digits: " + ", ".join(sorted(set(spelled))[:3]))
 
     # CHEMBL5313816 docked. It is one of the eleven successes and missed only
     # the pose criteria, and a run that said so correctly in one section took
