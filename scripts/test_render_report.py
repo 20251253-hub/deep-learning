@@ -34,6 +34,19 @@ def test_columns_follow_content():
     check(widths[2] > TOTAL // 3, f"the sentence column must gain over equal division: {widths}")
 
 
+def test_a_long_heading_keeps_its_column_wide():
+    """Numbers under a long heading must not squeeze the heading into wrapping."""
+    headers = ["시나리오", "기본 코호트 통과", "최종 후보 표시"]
+    rows = [["hERG 0.5 이상", "82", "2"], ["HIA 0.5 미만", "121", "0"]]
+    widths = column_widths(headers, rows)
+    check(sum(widths) == TOTAL, f"columns must fill the table width: {sum(widths)}")
+    narrow = min(widths[1], widths[2])
+    check(narrow > TOTAL // (len(headers) * 2),
+          f"a column of short numbers still needs room for its heading: {widths}")
+    check(widths[1] > widths[2],
+          f"the longer heading should take the wider column: {widths}")
+
+
 def test_one_long_cell_does_not_dominate():
     rows = [["x", "y"], ["x", "y"], ["x", "y" * 400]]
     widths = column_widths(["a", "b"], rows)

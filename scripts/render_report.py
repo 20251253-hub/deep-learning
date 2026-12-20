@@ -136,9 +136,12 @@ def column_widths(headers, rows, total=9450, floor_width=620):
         return [even]*(columns-1) + [total - even*(columns-1)]
     weights = []
     for index in range(columns):
-        lengths = sorted(len(str(row[index])) for row in (headers, *rows)
+        lengths = sorted(len(str(row[index])) for row in rows
                          if isinstance(row, list) and len(row) == columns)
-        weights.append(max(lengths[len(lengths)//2] if lengths else 1, 1))
+        middle = lengths[len(lengths)//2] if lengths else 1
+        # The heading needs room of its own: a column of short numbers under a
+        # long heading would otherwise be squeezed until the heading wrapped.
+        weights.append(max(middle, len(str(headers[index])), 1))
     budget, mass = total - floor_width*columns, sum(weights)
     widths = [floor_width + round(budget*weight/mass) for weight in weights]
     widths[-1] += total - sum(widths)
