@@ -28,3 +28,12 @@ batch,run,skill_state,seconds,checker_calls,pages,body_characters,figures,tables
 8,rate27,experiment/ held against the commit; repeated figure caught,210.9,6,8,4192,7,3,PASS,
 8,rate28,experiment/ held against the commit; repeated figure caught,325.3,5,8,4199,7,3,PASS,
 8,rate29,experiment/ held against the commit; repeated figure caught,276.6,19,8,3921,7,3,PASS,
+9,full70,"content floor, evidence checks, allowed-word check",907.8,13,15,10615,7,9,PASS,a Vina total of 95.262s that no log holds; rules narrated as findings
+9,full80,"content floor, evidence checks, allowed-word check",544.9,16,12,8425,7,6,PASS,a spiro cyclobutane called a cyclohexane; three gate passers called failures
+9,full90,"content floor, evidence checks, allowed-word check",1527.1,36,13,8797,7,6,PASS,841 placed mid-subtraction; three fluorines called three CF3 groups
+10,final1,"content floor, evidence checks, allowed-word check",949.2,20,14,10753,7,6,PASS,CHEMBL5313816 taken out of the eleven in one section; six English words
+10,final2,"content floor, evidence checks, allowed-word check",572.1,18,13,9094,7,7,PASS,CHEMBL5027135 and CHEMBL92978 exist nowhere; the enzyme direction reversed
+10,final3,"content floor, evidence checks, allowed-word check",223.9,4,,,,,FAIL,"reported with ten problems still listed, after four passes"
+10,final4,"content floor, evidence checks, allowed-word check",1171.1,23,12,8015,7,6,PASS,"submitted; three spellings only, nothing invented"
+10,final5,"content floor, evidence checks, allowed-word check",,,,,,,FAIL,redocked NN1 distances labelled as the crystal contact
+10,final6,"content floor, evidence checks, allowed-word check",85.1,5,12,8017,7,6,PASS,"submitted; final4 with its three spellings fixed, seven lines changed"
