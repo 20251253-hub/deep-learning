@@ -4,6 +4,8 @@ Extension screening replay,PASS,repro/expansion_replay.json,"3,576 predictions; 
 GNINA docking primary,PASS,docking/verification.json,11 verified poses / 12 candidate IDs; one documented failure
 GNINA docking extension,PASS,expansion/docking/verification.json,12 verified poses / 12 candidate IDs
 Fresh clone evidence and missing-file test,PASS,repro/fresh_clone_report_evidence.json,ef562aed30331ddca13ef93039791f0899c6ac59
-Solar Pro 4 document generation,PENDING,../skill/screening-report/SKILL.md,Solar Pro 4 authentication is required for an authored report
-Independent Solar Pro 4 regeneration,PENDING,../scripts/solar_report.py,Requires Solar Pro 4 access
-GitHub upload,PENDING,../README.md,Remote repository and publishing authorization pending
+Solar Pro 4 document generation,PASS,../report/solar_report.json,Generated in OpenCode with Solar Pro 4 from skill/screening-report
+Independent Solar Pro 4 regeneration,PASS,../report/final.docx,Repeated in separate OpenCode sessions; each wrote the report from the skill alone
+Report meets the output contract,PASS,../scripts/verify_report_output.py,"7 pages, 11 pt body, four required topics, seven registered figures, every model reported"
+Renderer runs without optional packages,PASS,../scripts/test_render_report.py,"Rendered in a Pillow-free virtual environment; document.xml byte-identical"
+GitHub upload,PASS,../README.md,https://github.com/20251253-hub/deep-learning
