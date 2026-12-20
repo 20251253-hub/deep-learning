@@ -457,7 +457,25 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--report-dir", type=Path, default=Path("report"))
     parser.add_argument("--root", type=Path, default=Path("."))
+    parser.add_argument("--render", action="store_true",
+                        help="render the DOCX from the JSON first, then judge it")
     args = parser.parse_args()
+
+    # The loop lost runs between editing the JSON and judging it: one stopped
+    # after an edit without rendering again. With --render it is one command.
+    if args.render:
+        rendered = subprocess.run(
+            [sys.executable, str(Path(__file__).with_name("render_report.py")),
+             "--root", str(args.root),
+             "--input", str(args.report_dir / "solar_report.json"),
+             "--output", str(args.report_dir / "final.docx")],
+            capture_output=True, text=True)
+        if rendered.returncode != 0:
+            print(json.dumps({"verdict": "FAIL", "problems": ["rendering failed"],
+                              "render_error": (rendered.stderr or "").strip()[-2000:]},
+                             ensure_ascii=False, indent=2))
+            print("\n렌더링이 실패했다. JSON을 고치고 다시 실행한다.", file=sys.stderr)
+            sys.exit(1)
     result, problems = verify(args.report_dir.resolve(), args.root.resolve())
     result["problems"] = problems
     result["verdict"] = "PASS" if not problems else "FAIL"
