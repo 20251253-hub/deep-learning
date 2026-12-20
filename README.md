@@ -39,6 +39,7 @@ Upstage API를 사용하는 환경에서는 `python scripts/solar_report.py`가 
 | 후보 예측과 모델 검산 | `python scripts/activity_model.py predict` → `python scripts/activity_verify.py`. 용해도·ADMET은 `python scripts/properties_predict.py` |
 | 도킹 목록 | `python scripts/selection.py pilot`. 선택 규칙은 `experiment/selection/rules.json`, 계산 환경과 포켓은 `experiment/docking/` |
 | 구조 생성과 채점 | REINVENT4 환경에서 `python -m reinvent.Reinvent .work/reinvent-run/sampling.toml` → 라이브러리 환경에서 `python scripts/reinvent_screen.py` |
+| 생성 구조 도킹 | `python scripts/reinvent_propose.py` → `python scripts/docking_gnina.py redock --retain-site-water --run-dir experiment/reinvent/docking` → 같은 명령의 `pilot --candidates experiment/reinvent/proposed_batch.csv` → `python scripts/docking_verify.py --run-dir experiment/reinvent/docking --candidates experiment/reinvent/proposed_batch.csv` → `python scripts/reinvent_dock_summary.py` |
 | 최종 판정과 도판 | `python scripts/selection.py final` → `python scripts/properties_sensitivity.py` → `python scripts/figures.py` → `python scripts/report_evidence.py` |
 
 훈련 원자료는 `experiment/data/activity_source/`에, 기준 구조와 리간드 출처는 `experiment/docking/inputs/`에 보존한다. W13 자료에서 추출한 ChEMBL 37 표본의 ID와 원본 SMILES, 표본 선택 규칙과 해시는 `experiment/data/library_sample.csv`, `experiment/data/library_source.json`에 있다. 공개 데이터 출처는 [ChEMBL 37](https://ftp.ebi.ac.uk/pub/databases/chembl/ChEMBLdb/releases/chembl_37/)과 [PDB 2ILT](https://www.rcsb.org/structure/2ILT)다.
@@ -49,7 +50,9 @@ Upstage API를 사용하는 환경에서는 `python scripts/solar_report.py`가 
 
 ## 구조 생성
 
-선별이 고른 최종 후보 3개를 씨앗으로 [REINVENT4](https://github.com/MolecularAI/REINVENT4) v4.9의 Mol2Mol 생성 모형에 넣어 씨앗당 400개를 다항 추출했다. 설정은 `.work/reinvent-run/sampling.toml`, 생성 결과와 단계별 수는 `experiment/reinvent/`에 있다. REINVENT4는 `torch==2.13`을 고정하고 선별 모델은 2.15를 쓰므로 생성만 별도 가상환경에서 수행했다. 생성 구조의 채점은 `scripts/reinvent_screen.py`가 하며, 앞에서 학습한 `experiment/activity/rf.joblib`과 `dmpnn.pt`를 해시로 확인한 뒤 **다시 학습하지 않고** 그대로 사용한다. 용해도와 ADMET도 선별에서 쓴 것과 같은 경로를 탄다. 생성 분자는 도킹하지 않았고 최종 후보 3개를 바꾸지 않는다. 사전 학습 모형(`mol2mol_similarity.prior`, 77.4 MB)은 용량 때문에 저장소에 포함하지 않았고, 해시는 `experiment/reinvent/rules.json`에 있다.
+선별이 고른 최종 후보 3개를 씨앗으로 [REINVENT4](https://github.com/MolecularAI/REINVENT4) v4.9의 Mol2Mol 생성 모형에 넣어 씨앗당 400개를 다항 추출했다. 설정은 `.work/reinvent-run/sampling.toml`, 생성 결과와 단계별 수는 `experiment/reinvent/`에 있다. REINVENT4는 `torch==2.13`을 고정하고 선별 모델은 2.15를 쓰므로 생성만 별도 가상환경에서 수행했다. 생성 구조의 채점은 `scripts/reinvent_screen.py`가 하며, 앞에서 학습한 `experiment/activity/rf.joblib`과 `dmpnn.pt`를 해시로 확인한 뒤 **다시 학습하지 않고** 그대로 사용한다. 용해도와 ADMET도 선별에서 쓴 것과 같은 경로를 탄다. 사전 학습 모형(`mol2mol_similarity.prior`, 77.4 MB)은 용량 때문에 저장소에 포함하지 않았고, 해시는 `experiment/reinvent/rules.json`에 있다.
+
+생성 분자를 전부 도킹하기에는 비용이 커서, 물성 조건을 통과하면서 신규 골격인 281개 중 예측 pIC₅₀ 상위 3개만 도킹했다(`scripts/reinvent_propose.py`, 동점은 ID 오름차순). **이 3개는 예측을 본 뒤에 고른 추림이지 사전에 떼어 둔 시험 세트가 아니다.** 도킹은 선별과 같은 수용체·같은 결정수 HOH A1010·같은 GNINA 설정으로 수행했고, `docking_gnina.py`가 이 배치의 설정이 검증된 주 설정과 다르면 실행을 거부한다. 이 배치에서 NN1을 다시 도킹한 대칭 보정 RMSD는 1.2489 Å으로 주 실행과 같았다. 3건 모두 도킹에 성공했고 3건 모두 자세 기준을 통과했다. 결과와 비교값은 `scripts/reinvent_dock_summary.py`가 `experiment/reinvent/docking_summary.json`에 정리한다. 최종 후보 3개는 바꾸지 않았다.
 
 ## 도킹 재검산과 재실행
 
