@@ -7,6 +7,7 @@ Prints a JSON verdict and exits non-zero when the run failed, so repeated
 runs can be scored without reading them by eye.
 """
 import argparse
+import csv
 import json
 import os
 import re
@@ -52,6 +53,7 @@ MAX_DECIMALS = 4
 LONG_DECIMAL = re.compile(rf"\d+\.\d{{{MAX_DECIMALS + 1},}}")
 
 SECONDS = re.compile(r"([\d,]+(?:\.\d+)?)\s*초")
+COUNTED_SECONDS = re.compile(r"(\d+)\s*건[^.。]{0,24}?([\d,]+(?:\.\d+)?)\s*초")
 
 # A caption says what the reader is looking at. These verbs belong to the
 # instructions for writing the report, and a run copied one into a caption.
@@ -68,6 +70,14 @@ INSTRUCTION_VERBS = ("적는다", "적지", "적었", "지운다", "지웠", "�
 # "판관" (magistrate) for 판정. Neither has any business in this report.
 GARBLED = {"경전": "규칙", "판관": "판정"}
 
+# Which model each library belongs to. endpoints.json lists them side by side,
+# and a run credited the solubility network to chemprop, the D-MPNN library;
+# that network is a scikit-learn MLP.
+# The two docking engines are left out: a comparison row names the other one on
+# purpose, as in "GNINA와 동일 12리간드".
+LIBRARY_OWNERS = {"chemprop": ("d-mpnn", "dmpnn"),
+                  "admet-ai": ("admet",)}
+
 MAX_COLUMNS = 5
 MAX_ROWS = 12
 MAX_CELL_CHARS = 45
@@ -78,6 +88,21 @@ MAX_CAPTION_CHARS = 140
 MAX_BODY_CHARS = 3000
 PAGE_LIMIT = 20
 PAGE_TARGET = 8
+
+
+def elapsed_totals(root):
+    """How long each docking log took, and over how many records."""
+    totals = {}
+    for name in ("scores.csv", "vina_scores.csv"):
+        path = root / "experiment" / "docking" / name
+        if not path.exists():
+            continue
+        with path.open(encoding="utf-8", newline="") as handle:
+            rows = list(csv.DictReader(handle))
+        seconds = [float(row["elapsed_s"]) for row in rows if row.get("elapsed_s")]
+        if seconds:
+            totals[name] = (len(rows), sum(seconds))
+    return totals
 
 
 def shingles(text, size=12):
@@ -245,6 +270,20 @@ def verify(report_dir, root):
                 seen.setdefault(value, []).append(label)
         borrowed += [f"{value}초: {' / '.join(rows_)}"
                      for value, rows_ in seen.items() if len(set(rows_)) > 1]
+    misfiled = []
+    for table in all_tables:
+        for row in (table.get("rows") or []):
+            if not row:
+                continue
+            label, rest = str(row[0]).lower(), " ".join(str(c) for c in row[1:]).lower()
+            for library, owners in LIBRARY_OWNERS.items():
+                if library in rest and not any(o in label for o in owners):
+                    misfiled.append(f"{row[0]}: {library}")
+    result["misfiled_libraries"] = misfiled
+    if misfiled:
+        problems.append("a library is credited to a model that does not use it: "
+                        + "; ".join(misfiled))
+
     result["borrowed_timings"] = borrowed
     if borrowed:
         problems.append("the same elapsed time is claimed for two different "
@@ -284,6 +323,21 @@ def verify(report_dir, root):
     if repeats:
         problems.append("passages repeat each other almost word for word: "
                         + "; ".join(repeats))
+
+    # "11건 3,599.4초" names the successes, not the twelve records the total
+    # actually covers. The docking logs hold both numbers, so check the pair.
+    totals = elapsed_totals(root)
+    miscounted = []
+    for count, value in COUNTED_SECONDS.findall(prose):
+        shown = value.replace(",", "")
+        decimals = len(shown.partition(".")[2])
+        for name, (records, total) in totals.items():
+            if f"{total:.{decimals}f}" == shown and int(count) != records:
+                miscounted.append(f"{count}건 {value}초 ({name}: {records}건)")
+    result["miscounted_totals"] = miscounted
+    if miscounted:
+        problems.append("a total is credited to the wrong number of records: "
+                        + "; ".join(miscounted))
 
     wrong_words = [f"{bad} (아마 {good})" for bad, good in GARBLED.items()
                    if bad in prose]

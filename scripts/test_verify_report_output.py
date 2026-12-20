@@ -160,6 +160,38 @@ def test_a_caption_quoting_a_writing_rule_is_caught():
     fails_with(payload, "repeats a writing rule")
 
 
+def test_a_total_credited_to_the_wrong_count_is_caught():
+    """scores.csv holds twelve records; a run called their total eleven."""
+    payload = good_report()
+    model_table(payload)["rows"][1][-1] = "11건 3,599.4초"
+    fails_with(payload, "wrong number of records")
+
+
+def test_the_right_count_for_a_total_passes():
+    payload = good_report()
+    model_table(payload)["rows"][1][-1] = "12건 합계 3,599.4초"
+    _, problems = run(payload)
+    check(not any("number of records" in problem for problem in problems),
+          f"the true count must pass: {problems}")
+
+
+def test_a_library_on_the_wrong_model_is_caught():
+    """The solubility network is a scikit-learn MLP, not chemprop."""
+    payload = good_report()
+    table = model_table(payload)
+    table["rows"].append(["ESOL MLP", "logS 예측", "Chemprop, CPU"])
+    fails_with(payload, "credited to a model that does not use it")
+
+
+def test_a_comparison_row_naming_the_other_engine_passes():
+    payload = good_report()
+    table = model_table(payload)
+    table["rows"].append(["Vina", "도킹 비교", "GNINA와 동일 12리간드"])
+    _, problems = run(payload)
+    check(not any("does not use it" in problem for problem in problems),
+          f"a comparison row may name the engine it is compared with: {problems}")
+
+
 def test_a_rule_moved_into_the_past_tense_is_still_caught():
     payload = good_report()
     model_table(payload)["caption"] = "사용한 모델. 소요시간은 기록된 값만 적었다."
