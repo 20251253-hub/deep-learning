@@ -37,3 +37,6 @@ batch,run,skill_state,seconds,checker_calls,pages,body_characters,figures,tables
 10,final4,"content floor, evidence checks, allowed-word check",1171.1,23,12,8015,7,6,PASS,"submitted; three spellings only, nothing invented"
 10,final5,"content floor, evidence checks, allowed-word check",,,,,,,FAIL,redocked NN1 distances labelled as the crystal contact
 10,final6,"content floor, evidence checks, allowed-word check",85.1,5,12,8017,7,6,PASS,"submitted; final4 with its three spellings fixed, seven lines changed"
+11,reinv1,"generative model section, generation counts, table rows",225.8,,14,8941,8,7,PASS,"read end to end: the two generation subtractions folded into one, and 760 called the count before the seed repeats came out"
+11,reinv2,"generative model section, generation counts, table rows",288.9,,14,8941,8,7,PASS,counts fixed; the kept-count row had dropped out of the table and GNINA was still credited with generating structures
+11,reinv3,"generative model section, generation counts, table rows",139.1,,14,8971,8,7,PASS,"submitted; both remaining defects fixed, five lines changed"
