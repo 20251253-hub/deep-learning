@@ -92,8 +92,14 @@ LONG_DECIMAL = re.compile(rf"\d+\.\d{{{MAX_DECIMALS + 1},}}")
 # float() is handed an empty string. And 초 has to be the unit, not the first
 # syllable of a word: 초기, 초과 and 초반 all end a number the same way, and the
 # skill itself asks for "Vina 초기 시도".
-SECONDS = re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*초(?![가-힣])")
-COUNTED_SECONDS = re.compile(r"(\d+)\s*건[^.。]{0,24}?(\d[\d,]*(?:\.\d+)?)\s*초(?![가-힣])")
+# 초 is the unit, and a particle almost always follows it: 초는, 초다, 초였다,
+# 초로. Refusing every Hangul after it, to keep 초기 out, left these checks
+# inert on nearly every real sentence — "12건 합계 95.262초는" went unread. Only
+# the words that begin with 초 are refused: 초기, 초과, 초반, 초음파.
+NOT_SECONDS = r"(?![기과반음])"
+SECONDS = re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*초" + NOT_SECONDS)
+COUNTED_SECONDS = re.compile(
+    r"(\d+)\s*건[^.。]{0,24}?(\d[\d,]*(?:\.\d+)?)\s*초" + NOT_SECONDS)
 
 # A caption says what the reader is looking at. These verbs belong to the
 # instructions for writing the report, and a run copied one into a caption.
@@ -778,8 +784,8 @@ def verify(report_dir, root):
     # count was right and the total was from nowhere. Only 합계 is checked, so
     # "12건 중 1건이 10.951초" — a single record — is left alone.
     invented_total = []
-    for match in re.finditer(r"(\d+)\s*건\s*합계[^.。]{0,12}?(\d[\d,]*(?:\.\d+)?)\s*초"
-                             r"(?![가-힣])", prose):
+    for match in re.finditer(r"(\d+)\s*건\s*합계[^.。]{0,12}?"
+                             r"(\d[\d,]*(?:\.\d+)?)\s*초" + NOT_SECONDS, prose):
         count, shown = match.group(1), match.group(2).replace(",", "")
         decimals = len(shown.partition(".")[2])
         matching = [name for name, (records, total) in totals.items()
