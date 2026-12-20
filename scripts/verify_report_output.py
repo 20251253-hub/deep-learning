@@ -22,6 +22,24 @@ REQUIRED_TOPICS = {
     "search_expansion": ("확장", "탐색", "추가", "표본"),
 }
 
+# Facts the evidence holds and the marking scheme asks for, each of which a run
+# had left out: the report was eight pages and said none of this. Unlike
+# REQUIRED_TOPICS, every string in a group has to appear, so a passing mention
+# of the heading word is not enough.
+REQUIRED_EVIDENCE = {
+    "결합 잔기": ("SER", "THR", "포켓"),
+    "부트스트랩 신뢰구간": ("부트스트랩", "신뢰구간", "5,000"),
+    "확장 표본 추출 규칙": ("sha256", "513", "4096"),
+    "확장 단계별 수": ("3,576", "3,097", "925"),
+    "확장 골격": ("3,260", "498"),
+    "자원 제약": ("GPU", "CPU", "코어"),
+    "쓰지 않은 모델": ("쓰지 않", "자원"),
+}
+
+# A cell left as a dash in the column the marking scheme is about. Seven rows
+# named a model and two of them said nothing about what the resources cost.
+EMPTY_CELL = {"", "-", "–", "—", "n/a", "N/A", "없음", "해당 없음"}
+
 QUESTION_MARKERS = ("어떤 방향", "무엇을 원하", "알려주세요", "선택해", "어느 쪽",
                     "which format", "would you like", "please specify", "할까요")
 
@@ -52,6 +70,10 @@ ENGLISH_LEFTOVERS = ("exploration", "analysis", "results", "summary", "discussio
 # value in the evidence fits inside four decimals.
 # Two passages that share this much of their text are saying the same thing twice.
 REPEAT_LIMIT = 0.45
+
+# Kana and Han. The report is Korean with Latin and Greek in the names of
+# models, residues and units; anything here is a slip.
+OTHER_SCRIPTS = re.compile(r"[\u3040-\u309f\u30a0-\u30ff\u4e00-\u9fff]")
 
 MAX_DECIMALS = 4
 LONG_DECIMAL = re.compile(rf"\d+\.\d{{{MAX_DECIMALS + 1},}}")
@@ -92,7 +114,10 @@ LIBRARY_OWNERS = {"chemprop": ("d-mpnn", "dmpnn"),
 # Tables are marked work, like the figures. A run cut its way to one by
 # dropping the candidate comparison and the sensitivity analysis, so hold a
 # floor: the models, the finalists, and the ADMET scenarios.
-MIN_TABLES = 3
+# The report needs a table for each thing it has to establish: the models and
+# what they cost, the finalists' predictions, their structures, the contacts
+# they make in the pocket, the ADMET sensitivity, and the expansion funnel.
+MIN_TABLES = 6
 
 MAX_COLUMNS = 5
 MAX_ROWS = 12
@@ -105,13 +130,15 @@ MAX_CELL_CHARS = 55
 # run to about a hundred characters, so the limit has to clear those and still
 # catch a caption that has become a paragraph.
 MAX_CAPTION_CHARS = 140
-MAX_BODY_CHARS = 3000
-# Where the prose starts dragging the page count with it. Measured across the
-# runs: 4,027 characters still rendered to seven pages and 4,407 to eight, but
-# 4,457 went to eleven. Set below that step, not at the shortest run seen.
-BODY_CEILING = 4200
+# The budget used to push the other way: a target of eight pages, and a message
+# telling the writer how many characters of prose to delete. It was holding the
+# report at eight pages by leaving things out — a quarter of the marks ride on
+# how many models were used and why, and on expanding the search, and both were
+# being covered in a paragraph. Twenty pages is the ceiling the assignment sets;
+# below it, length is the content's business. What is held now is the floor.
+MIN_BODY_CHARS = 8000
+MIN_SECTION_CHARS = 500
 PAGE_LIMIT = 20
-PAGE_TARGET = 8
 
 
 def repository_touched(root):
@@ -302,8 +329,10 @@ def verify(report_dir, root):
     all_tables = [table for section in sections for table in (section.get("tables") or [])]
     result["tables"] = len(all_tables)
     if len(all_tables) < MIN_TABLES:
-        problems.append(f"the report has {len(all_tables)} table(s); keep at least "
-                        f"{MIN_TABLES} and shorten the text instead")
+        problems.append(f"the report has {len(all_tables)} table(s); it needs at "
+                        f"least {MIN_TABLES} — the models and their cost, the "
+                        f"finalists' predictions, their structures, the contacts "
+                        f"in the pocket, the ADMET scenarios, the expansion funnel")
     shape = []
     for table in all_tables:
         headers = table.get("headers") or []
@@ -381,6 +410,70 @@ def verify(report_dir, root):
     if leftovers:
         problems.append("English left in the Korean report: " + ", ".join(leftovers))
 
+    # A committed report carried いずれか in three rows of a table, among 참조,
+    # hERG and 저흡수도. The English check reads Latin letters and saw nothing.
+    foreign = sorted(set(OTHER_SCRIPTS.findall(text)))
+    result["not_korean_script"] = foreign
+    if foreign:
+        problems.append("characters that are not Korean, Latin or Greek: "
+                        + " ".join(foreign) + " — write these in Korean")
+
+    # The summary's first sentence and section 5's were the same sentence, word
+    # for word. The passage check compares whole sections at 45% of their
+    # twelve-grams, so one shared sentence sits well under it.
+    seen, repeats = {}, []
+    written = [("요약", payload.get("summary", ""))]
+    written += [(s.get("heading", "?"), "\n".join(s.get("paragraphs") or []))
+                for s in sections]
+    for name, passage in written:
+        for sentence in re.split(r"(?<=다[.])\s*", passage):
+            sentence = sentence.strip()
+            if len(sentence) < 25:
+                continue
+            if sentence in seen and seen[sentence] != name:
+                repeats.append(f"{seen[sentence]}와 {name}: {sentence[:40]}")
+            else:
+                seen[sentence] = name
+    result["sentences_repeated"] = repeats
+    if repeats:
+        problems.append("the same sentence appears twice; rewrite one of them: "
+                        + "; ".join(repeats[:3]))
+
+    # Each group is a thing the evidence records and the marking scheme asks
+    # about. Every string in a group has to be there, so naming the heading is
+    # not enough: the numbers and the residues have to be on the page.
+    thin = {}
+    for name, needles in REQUIRED_EVIDENCE.items():
+        absent = [n for n in needles if n.lower() not in text.lower()]
+        if absent:
+            thin[name] = absent
+    result["evidence_not_covered"] = thin
+    for name, absent in thin.items():
+        problems.append(f"{name} is not covered; the report never says "
+                        + ", ".join(absent))
+
+    for section in sections:
+        chars = sum(len(p) for p in (section.get("paragraphs") or []))
+        if chars < MIN_SECTION_CHARS:
+            problems.append(f"section '{section.get('heading', '?')[:28]}' explains "
+                            f"itself in {chars} characters; give it at least "
+                            f"{MIN_SECTION_CHARS}")
+
+    # Two of seven model rows left the resource column a dash, which is the
+    # column the marking scheme is about.
+    for table in all_tables:
+        headers = [str(h) for h in (table.get("headers") or [])]
+        if not any("모델" in h for h in headers):
+            continue
+        for index, header in enumerate(headers):
+            if "자원" not in header and "제약" not in header:
+                continue
+            for row in (table.get("rows") or []):
+                if index < len(row) and str(row[index]).strip() in EMPTY_CELL:
+                    problems.append(f"the model table leaves '{header}' empty for "
+                                    f"'{str(row[0])[:24]}'; say what it cost to run "
+                                    f"and what was given up")
+
     # The summary and the opening section both describe the whole screen, and a
     # run restated one in the other almost word for word, costing half a page.
     passages = [("요약", payload.get("summary", ""))]
@@ -451,23 +544,11 @@ def verify(report_dir, root):
             result["pages_note"] = "Microsoft Word on Windows is required to count pages"
         elif pages > PAGE_LIMIT:
             problems.append(f"the report spans {pages} pages; the limit is {PAGE_LIMIT}")
-        elif pages > PAGE_TARGET:
-            result["pages_over_target"] = pages - PAGE_TARGET
 
-    # The character budget exists to hold the page count down, so let the page
-    # count answer first. A run spent twenty-one passes failing on 3,301
-    # characters while sitting at eight pages, which is what the budget is for.
-    pages = result.get("pages")
-    if body > BODY_CEILING:
-        problems.append(f"the body runs to {body} characters; delete "
-                        f"{body - BODY_CEILING} characters of prose — "
-                        f"{BODY_CEILING} is as long as it goes whatever the page count")
-    elif body > MAX_BODY_CHARS and (pages is None or pages > PAGE_TARGET):
-        reason = ("the page count could not be measured" if pages is None
-                  else f"the report spans {pages} pages, over the {PAGE_TARGET} wanted")
-        problems.append(f"the body runs to {body} characters and {reason}; delete "
-                        f"{body - MAX_BODY_CHARS} characters of prose, keeping "
-                        f"every figure and table")
+    if body < MIN_BODY_CHARS:
+        problems.append(f"the body runs to only {body} characters; explain "
+                        f"{MIN_BODY_CHARS - body} characters further, taking the "
+                        f"topics the evidence covers and the report does not")
 
     return result, problems
 

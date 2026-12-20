@@ -25,6 +25,18 @@ def registered_figures():
     return [entry["file"] for entry in json.loads(index.read_text(encoding="utf-8"))]
 
 
+def filler(seed, length=1600):
+    """Prose of a given length that is distinct per section.
+
+    Sections have a floor now, so the fixture has to clear it; the seed keeps
+    the passages from reading as repeats of one another.
+    """
+    sentence = f"{seed}에 대해 근거 파일에서 확인한 내용을 여기에 설명한다. "
+    # Whole sentences only: the repeated-sentence check splits on 다., and a
+    # passage cut mid-sentence would glue the tail onto whatever follows it.
+    return (sentence * (length // len(sentence) + 1)).strip()
+
+
 def good_report():
     """A report that satisfies the contract, used as the base for each case."""
     return {
@@ -32,22 +44,29 @@ def good_report():
         "summary": "ChEMBL 표본에서 후보를 추렸다.",
         "sections": [
             {"heading": "질병과 표적 선정",
-             "paragraphs": ["IIH와 사람 11β-HSD1 단백질을 표적으로 골랐다."],
+             "paragraphs": [filler("질병과 표적")],
              "sources": ["experiment/target_review/comparison.csv"]},
             {"heading": "모델과 자원 선택",
              "paragraphs": ["Random forest와 D-MPNN을 비교했다. 용해도는 ESOL MLP, "
-                            "위험 표시는 ADMET-AI, 도킹은 GNINA로 했고 Vina는 비교만 했다."],
+                            "위험 표시는 ADMET-AI, 도킹은 GNINA로 했고 Vina는 비교만 했다. "
+                            "GPU 없이 CPU 4코어로 돌렸고, 자원이 모자라 쓰지 않은 모델도 적었다. "
+                            "부트스트랩 5,000회 신뢰구간으로 기준선과의 차이를 확인했다.",
+                            filler("모델과 자원")],
              "tables": [{"caption": "모델 선정 근거",
-                         "headers": ["모델", "용도", "자원 소요"],
-                         "rows": [["Random forest", "활성 예측", "CPU"],
-                                  ["GNINA", "도킹", "CPU 4스레드"]],
+                         "headers": ["모델", "용도", "자원 제약"],
+                         "rows": [["Random forest", "활성 예측", "CPU 0.99초"],
+                                  ["GNINA", "도킹", "CPU 4코어"]],
                          "sources": ["experiment/activity/metrics.csv"]}]},
             {"heading": "최종 후보 구조",
-             "paragraphs": ["CHEMBL4909099의 골격을 설명한다."],
+             "paragraphs": ["CHEMBL4909099의 골격을 설명한다.", filler("후보 구조")],
              "tables": [{"caption": "최종 후보 3개의 예측값",
                          "headers": ["ID", "예측 pIC50"],
                          "rows": [["CHEMBL4909099", "7.70"]],
                          "sources": ["experiment/selection/finalists.csv"]},
+                        {"caption": "후보 구조 특징",
+                         "headers": ["ID", "고리"],
+                         "rows": [["CHEMBL4909099", "4"]],
+                         "sources": ["experiment/selection/structure_features.csv"]},
                         {"caption": "ADMET 민감도 시나리오",
                          "headers": ["시나리오", "남은 수"],
                          "rows": [["hERG 0.5 이상", "82"]],
@@ -55,8 +74,22 @@ def good_report():
              "figures": [{"path": path, "caption": f"근거 그림 {number}",
                           "sources": ["experiment/selection/finalists.csv"]}
                          for number, path in enumerate(registered_figures(), 1)]},
+            {"heading": "포켓 접촉",
+             "paragraphs": ["NN1은 SER170과 THR124에 닿는다. 포켓 안쪽 THR222도 함께 본다.",
+                            filler("포켓 접촉")],
+             "tables": [{"caption": "접촉 잔기",
+                         "headers": ["ID", "잔기"],
+                         "rows": [["CHEMBL4909099", "SER170"]],
+                         "sources": ["experiment/docking/top_pose_contacts.csv"]}]},
             {"heading": "탐색 범위 확장",
-             "paragraphs": ["추가 표본으로 탐색 범위를 넓혔다."]},
+             "paragraphs": ["sha256 순서로 513위부터 4096위까지 받았다. "
+                            "표본 3,576개에서 Ro5 통과 3,097개, 용해도까지 925개가 남았다. "
+                            "기본 498개 골격에 신규 3,260개가 더해졌다.",
+                            filler("탐색 범위 확장")],
+             "tables": [{"caption": "확장 단계",
+                         "headers": ["단계", "수"],
+                         "rows": [["전처리 통과", "3,576"]],
+                         "sources": ["experiment/expansion/summary.json"]}]},
         ],
     }
 
@@ -104,11 +137,12 @@ def test_missing_model_is_caught():
     fails_with(payload, "ESOL MLP")
 
 
-def test_overlong_body_is_caught_when_the_pages_cannot_be_read():
-    """Without Word to count pages, the character budget is all there is."""
+def test_a_thin_report_is_caught():
+    """The budget used to push the other way, and held the report at eight pages
+    by leaving out the things a quarter of the marks ride on."""
     payload = good_report()
-    payload["sections"][0]["paragraphs"].append("가" * (checker.MAX_BODY_CHARS + 1))
-    fails_with(payload, "could not be measured", pages=None)
+    payload["sections"][0]["paragraphs"] = ["가" * 200]
+    fails_with(payload, "explain")
 
 
 def test_wide_table_is_caught():
@@ -198,25 +232,45 @@ def test_both_right_spellings_of_chembl_pass():
           f"the database and an identifier must both pass: {problems}")
 
 
-def test_body_over_budget_passes_while_the_pages_hold():
-    """The budget serves the page count; at eight pages it should not fire."""
+def test_a_long_report_passes_while_it_is_inside_the_limit():
+    """Length is the content's business below the twenty pages the assignment
+    sets. A fuller report must not be told to cut itself back."""
     payload = good_report()
-    payload["sections"][0]["paragraphs"] = ["가" * 3301]
-    _, problems = run(payload, pages=8)
-    check(not any("body runs to" in problem for problem in problems),
-          f"a report inside the page target must pass: {problems}")
+    payload["sections"][0]["paragraphs"] = ["가" * 14000]
+    _, problems = run(payload, pages=16)
+    check(not any("characters" in problem and "delete" in problem
+                  for problem in problems),
+          f"a report inside the page limit must not be cut: {problems}")
 
 
-def test_body_over_budget_is_caught_once_the_pages_go_over():
+def test_a_section_covered_in_one_paragraph_is_caught():
+    """The expansion arm is worth marks and got 276 characters."""
     payload = good_report()
-    payload["sections"][0]["paragraphs"] = ["가" * 3301]
-    fails_with(payload, "characters of prose", pages=9)
+    payload["sections"][-1]["paragraphs"] = ["가" * 100]
+    fails_with(payload, "characters; give it at least")
 
 
-def test_a_body_past_the_ceiling_is_caught_at_any_page_count():
+def test_japanese_in_a_table_is_caught():
+    """A committed report carried いずれか in three rows, among 참조 and hERG."""
     payload = good_report()
-    payload["sections"][0]["paragraphs"] = ["가" * (checker.BODY_CEILING + 1)]
-    fails_with(payload, "whatever the page count", pages=7)
+    payload["sections"][2]["tables"][0]["rows"][0][0] = "いずれか"
+    fails_with(payload, "not Korean")
+
+
+def test_a_sentence_used_twice_is_caught():
+    """The summary's first sentence and section five's were the same sentence."""
+    payload = good_report()
+    twice = "가장 큰 불확실성은 사람 11β-HSD1 효소 억제 활성이 측정되지 않았다는 점이다."
+    payload["summary"] = twice
+    payload["sections"][0]["paragraphs"].append(twice)
+    fails_with(payload, "same sentence appears twice")
+
+
+def test_an_empty_resource_cell_is_caught():
+    """Two of seven model rows left a dash in the column being marked."""
+    payload = good_report()
+    model_table(payload)["rows"][0][-1] = "—"
+    fails_with(payload, "say what it cost to run")
 
 
 def test_dropping_tables_to_save_room_is_caught():
@@ -224,7 +278,7 @@ def test_dropping_tables_to_save_room_is_caught():
     payload = good_report()
     for section in payload["sections"][2:]:
         section.pop("tables", None)
-    fails_with(payload, "keep at least")
+    fails_with(payload, "it needs at least")
 
 
 def test_a_total_credited_to_the_wrong_count_is_caught():
