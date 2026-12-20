@@ -38,6 +38,7 @@ Upstage API를 사용하는 환경에서는 `python scripts/solar_report.py`가 
 | 후보 표준화, 알려진 표적 화합물 제외 | `python scripts/library_prepare.py --known experiment/data/activity_known_structures.csv` |
 | 후보 예측과 모델 검산 | `python scripts/activity_model.py predict` → `python scripts/activity_verify.py`. 용해도·ADMET은 `python scripts/properties_predict.py` |
 | 도킹 목록 | `python scripts/selection.py pilot`. 선택 규칙은 `experiment/selection/rules.json`, 계산 환경과 포켓은 `experiment/docking/` |
+| 구조 생성과 채점 | REINVENT4 환경에서 `python -m reinvent.Reinvent .work/reinvent-run/sampling.toml` → 라이브러리 환경에서 `python scripts/reinvent_screen.py` |
 | 최종 판정과 도판 | `python scripts/selection.py final` → `python scripts/properties_sensitivity.py` → `python scripts/figures.py` → `python scripts/report_evidence.py` |
 
 훈련 원자료는 `experiment/data/activity_source/`에, 기준 구조와 리간드 출처는 `experiment/docking/inputs/`에 보존한다. W13 자료에서 추출한 ChEMBL 37 표본의 ID와 원본 SMILES, 표본 선택 규칙과 해시는 `experiment/data/library_sample.csv`, `experiment/data/library_source.json`에 있다. 공개 데이터 출처는 [ChEMBL 37](https://ftp.ebi.ac.uk/pub/databases/chembl/ChEMBLdb/releases/chembl_37/)과 [PDB 2ILT](https://www.rcsb.org/structure/2ILT)다.
@@ -45,6 +46,10 @@ Upstage API를 사용하는 환경에서는 `python scripts/solar_report.py`가 
 ## 두 표본의 차이
 
 기본 표본은 고정 해시 순위 1~512번이다. 최종 후보는 이 표본에서 사전에 고른 12개의 GNINA 결과와 `experiment/selection/rules.json`으로 결정한다. 추가 표본은 같은 배포 파일의 513~4,096번이다. 추가 데이터의 계산 요약과 `proposed_batch.csv`는 도킹 전 상태를 보존한다. 후속 실제 계산은 `experiment/expansion/docking/scores.csv`에서 확인한다. 두 실험은 같은 포켓과 CNN을 사용하고 후보 명단과 결과 경로는 별도로 유지한다.
+
+## 구조 생성
+
+선별이 고른 최종 후보 3개를 씨앗으로 [REINVENT4](https://github.com/MolecularAI/REINVENT4) v4.9의 Mol2Mol 생성 모형에 넣어 씨앗당 400개를 다항 추출했다. 설정은 `.work/reinvent-run/sampling.toml`, 생성 결과와 단계별 수는 `experiment/reinvent/`에 있다. REINVENT4는 `torch==2.13`을 고정하고 선별 모델은 2.15를 쓰므로 생성만 별도 가상환경에서 수행했다. 생성 구조의 채점은 `scripts/reinvent_screen.py`가 하며, 앞에서 학습한 `experiment/activity/rf.joblib`과 `dmpnn.pt`를 해시로 확인한 뒤 **다시 학습하지 않고** 그대로 사용한다. 용해도와 ADMET도 선별에서 쓴 것과 같은 경로를 탄다. 생성 분자는 도킹하지 않았고 최종 후보 3개를 바꾸지 않는다. 사전 학습 모형(`mol2mol_similarity.prior`, 77.4 MB)은 용량 때문에 저장소에 포함하지 않았고, 해시는 `experiment/reinvent/rules.json`에 있다.
 
 ## 도킹 재검산과 재실행
 
