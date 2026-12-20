@@ -266,6 +266,24 @@ def test_a_sentence_used_twice_is_caught():
     fails_with(payload, "same sentence appears twice")
 
 
+def test_a_caption_claiming_measured_values_is_caught():
+    """A run captioned a table of predicted pIC50, logS, hERG and docking
+    scores as a comparison with experimental values. None were measured."""
+    payload = good_report()
+    payload["sections"][2]["tables"][0]["caption"] = "예측값과 실험값을 비교한다."
+    fails_with(payload, "nothing was measured")
+
+
+def test_a_word_that_begins_with_the_unit_does_not_crash():
+    """초기 ends with the character used for seconds, and the comma before it
+    was being read as the number. The checker died on a real report."""
+    payload = good_report()
+    model_table(payload)["rows"][0][-1] = "Vina 초기 시도, 초기 자세 비교"
+    _, problems = run(payload)
+    check(not any("초:" in problem for problem in problems),
+          f"초기 is not a measurement in seconds: {problems}")
+
+
 def test_an_empty_resource_cell_is_caught():
     """Two of seven model rows left a dash in the column being marked."""
     payload = good_report()

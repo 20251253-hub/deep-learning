@@ -78,8 +78,12 @@ OTHER_SCRIPTS = re.compile(r"[\u3040-\u309f\u30a0-\u30ff\u4e00-\u9fff]")
 MAX_DECIMALS = 4
 LONG_DECIMAL = re.compile(rf"\d+\.\d{{{MAX_DECIMALS + 1},}}")
 
-SECONDS = re.compile(r"([\d,]+(?:\.\d+)?)\s*초")
-COUNTED_SECONDS = re.compile(r"(\d+)\s*건[^.。]{0,24}?([\d,]+(?:\.\d+)?)\s*초")
+# The number has to start with a digit, or a comma on its own counts as one and
+# float() is handed an empty string. And 초 has to be the unit, not the first
+# syllable of a word: 초기, 초과 and 초반 all end a number the same way, and the
+# skill itself asks for "Vina 초기 시도".
+SECONDS = re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*초(?![가-힣])")
+COUNTED_SECONDS = re.compile(r"(\d+)\s*건[^.。]{0,24}?(\d[\d,]*(?:\.\d+)?)\s*초(?![가-힣])")
 
 # A caption says what the reader is looking at. These verbs belong to the
 # instructions for writing the report, and a run copied one into a caption.
@@ -358,6 +362,18 @@ def verify(report_dir, root):
                             f"'{worst}' to reach {MAX_CELL_CHARS}, or move that "
                             f"column below the table")
     result["table_shapes"] = shape
+
+    # No activity was measured for the finalists; that absence is the report's
+    # largest stated uncertainty. A run captioned a table of predicted pIC50,
+    # logS, hERG and docking scores as a comparison with 실험값.
+    claimed = [table.get("caption", "")[:40] for table in all_tables
+               if any(word in (table.get("caption") or "")
+                      for word in ("실험값", "실측", "측정값"))]
+    result["measured_values_claimed"] = claimed
+    if claimed:
+        problems.append("a caption says the table holds measured values, but "
+                        "nothing was measured for the finalists: "
+                        + "; ".join(claimed))
 
     # A run gave the property predictor the docking program's elapsed time, a
     # number that is real but belongs to another row. Two measurements agreeing
