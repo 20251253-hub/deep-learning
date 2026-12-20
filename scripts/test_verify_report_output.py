@@ -140,6 +140,13 @@ def test_page_limit_is_enforced():
     fails_with(good_report(), "pages", pages=checker.PAGE_LIMIT + 1)
 
 
+def test_raw_float_copied_from_a_record_is_caught():
+    """A value pasted straight out of JSON keeps sixteen decimals."""
+    payload = good_report()
+    payload["sections"][1]["tables"][0]["rows"][0][1] = "0.9896398999844678초"
+    fails_with(payload, "decimals")
+
+
 def test_english_left_in_the_report_is_caught():
     payload = good_report()
     payload["sections"][0]["paragraphs"].append("이 분석의 Results는 아래와 같다.")

@@ -41,7 +41,12 @@ REQUIRED_MODELS = {
 ENGLISH_LEFTOVERS = ("exploration", "analysis", "results", "summary", "discussion",
                      "conclusion", "overview", "methods", "flagged", "passed",
                      "failed", "remaining", "threshold", "status", "scenario",
-                     "count", "test", "train", "validation")
+                     "count", "test", "train", "validation", "gate")
+
+# Raw floats copied straight out of a JSON record read as noise. Every real
+# value in the evidence fits inside four decimals.
+MAX_DECIMALS = 4
+LONG_DECIMAL = re.compile(rf"\d+\.\d{{{MAX_DECIMALS + 1},}}")
 
 MAX_COLUMNS = 5
 MAX_ROWS = 12
@@ -192,6 +197,12 @@ def verify(report_dir, root):
     result["english_left_in"] = leftovers
     if leftovers:
         problems.append("English left in the Korean report: " + ", ".join(leftovers))
+
+    overlong = sorted(set(LONG_DECIMAL.findall(prose)))
+    result["unrounded_numbers"] = overlong
+    if overlong:
+        problems.append(f"numbers carry more than {MAX_DECIMALS} decimals: "
+                        + ", ".join(overlong[:4]))
 
     docx = report_dir / "final.docx"
     result["docx_present"] = docx.exists()
