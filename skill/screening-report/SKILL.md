@@ -60,6 +60,9 @@ python scripts/verify_report_output.py --report-dir report --render
 - **활성 예측 Random forest는 회귀 모델이다.** 예측 대상 pIC₅₀이 연속값이고 평가 지표가 MAE이기 때문이다. `RandomForestClassifier`라고 적지 않는다. `model_card.json`에는 클래스 이름이 없으므로, 클래스 이름 자체를 쓰지 않는 편이 안전하다.
 - **기본 파일럿 12개는 우선순위 8 + 탐색 4다.** `experiment/selection/rules.json`의 `priority_slots: 8`, `exploration_slots: 4`다. **6 + 6은 확장 코호트의 구성**이므로 기본 파일럿에 쓰지 않는다. 두 숫자를 바꿔 적은 적이 있다.
 - **이 지시문의 문장을 보고서에 옮겨 적지 않는다.** `ESOL 행에 Chemprop을 적지 않는다`, `공결정 접촉으로 적을 값은 NN1_crystal 행의 값이다`, `3,599.4초를 11건으로 나누지 않는다`, `structure_features.csv에 기록된 값만 사용한다` — 모두 작성 규칙이지 보고서의 내용이 아니다. 캡션에도 본문 문단에도 표의 칸에도 넣지 않는다. 독자는 이 지시문을 읽지 않는다.
+- **Vina 파일럿 12건 합계는 89.743초**다(`experiment/docking/vina_scores.csv` 12행의 합). NN1 단일 재도킹은 11.696초다. `redock_attempts/vina_initial/`의 합계 140.010초와 단일 12.036초는 **초기 시도**의 값이므로 채택한 실행의 값으로 쓰지 않는다. 합계를 직접 계산해 적지 말고 기록된 값을 쓴다. 어느 쪽에도 없는 수를 적은 적이 있다.
+- **작성 방법을 보고서에서 설명하지 않는다.** `공결정 접촉으로 인용할 값은 NN1_crystal 행의 값이다`, `NN1_crystal과 NN1은 값을 섞어 쓰지 않는다`, `고리 이름은 기록되지 않았으므로 수치로 기술한다`, `structure_features.csv에 기록된 값만 사용한다` — 모두 작성 규칙이다. 규칙을 지키되 **규칙을 쓰지는 않는다.** 독자에게는 결과만 보인다. 어느 파일에서 읽었는지는 sources에 넣는다.
+- Chemprop은 소프트웨어 라이브러리다. `화합물집`이라고 쓰지 않는다. 화합물 라이브러리를 가리킬 때만 `표본`이나 `화합물 목록`이라고 쓴다.
 - 마침표와 쉼표 뒤에는 한 칸 띄운다. `5,000회.MAE`, `점수,세밀한`처럼 붙여 쓰지 않는다. 문장이 끝나면 마침표를 찍는다. `낮다부트스트랩 구간`처럼 두 문장이 붙지 않게 한다.
 - `counts.csv`의 단계 이름은 영어다. 본문에 `Sample`, `Library`, `Finalists`, `Solubility and Ro5`를 그대로 옮기지 말고 한국어로 쓴다. 화합물 라이브러리를 `도서관`이라고 쓰지 않는다.
 - **도구를 사람 이름에 붙이지 않는다.** 근거 파일 어디에도 Chemprop·GNINA·Vina·RDKit을 누가 만들었는지 적혀 있지 않다. `model_card.json`의 `package_versions`에는 이름과 버전만 있다. `OOO의 Chemprop 라이브러리`처럼 쓰지 않는다. 지어낸 사람 이름을 붙이는 것은 없는 사실을 쓰는 것이다.

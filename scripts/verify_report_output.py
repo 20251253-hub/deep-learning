@@ -107,7 +107,10 @@ INSTRUCTION_VERBS = ("적는다", "적지", "적었", "지운다", "지웠", "�
 BODY_RULES = ("적지 않는다", "적는다", "지운다", "옮겨 적지", "넣지 않는다",
               # Three more leaked in one run, two of them into table cells:
               # "공결정 접촉으로 적을 값은 …", "3,599.4초를 11건으로 나누지 않는다".
-              "적을 값은", "나누지 않는다", "기록된 값만 사용")
+              "적을 값은", "나누지 않는다", "기록된 값만 사용",
+              # And again, reworded past the list: "인용할 값은 …", "섞어 쓰지
+              # 않는다", "수치로 기술한다".
+              "인용할 값은", "섞어 쓰지", "수치로 기술한다", "값만 사용한다")
 
 # No evidence file names a single ring: structure_features.csv holds SMILES and
 # counts. Every ring name in a report was read off a SMILES by the model, and it
@@ -132,6 +135,8 @@ GARBLED = {"경전": "규칙", "판관": "판정", "매립": "임베딩",
            # library. The activity endpoint is pIC50, a continuous value scored
            # by MAE, so the forest that predicts it is a regressor.
            "입체화 학교": "입체화학", "도서관": "라이브러리",
+           # Chemprop is software, not a collection of compounds.
+           "화합물집": "라이브러리",
            "RandomForestClassifier": "RandomForestRegressor"}
 
 # The skill forbids "(기록 1건)" after a time: say what the number covers in the
@@ -690,6 +695,26 @@ def verify(report_dir, root):
     if miscounted:
         problems.append("a total is credited to the wrong number of records: "
                         + "; ".join(miscounted))
+
+    # The check above only catches a real total given the wrong count. A run
+    # wrote "12건 합계 95.262초" of Vina, whose twelve rows come to 89.743; the
+    # count was right and the total was from nowhere. Only 합계 is checked, so
+    # "12건 중 1건이 10.951초" — a single record — is left alone.
+    invented_total = []
+    for match in re.finditer(r"(\d+)\s*건\s*합계[^.。]{0,12}?(\d[\d,]*(?:\.\d+)?)\s*초"
+                             r"(?![가-힣])", prose):
+        count, shown = match.group(1), match.group(2).replace(",", "")
+        decimals = len(shown.partition(".")[2])
+        matching = [name for name, (records, total) in totals.items()
+                    if int(count) == records and f"{total:.{decimals}f}" == shown]
+        if totals and not matching and any(int(count) == records
+                                           for records, _ in totals.values()):
+            known = ", ".join(f"{name} {total:.3f}초"
+                              for name, (_, total) in sorted(totals.items()))
+            invented_total.append(f"{count}건 합계 {match.group(2)}초 (기록: {known})")
+    result["invented_totals"] = invented_total
+    if invented_total:
+        problems.append("a total matches no log: " + "; ".join(invented_total))
 
     asides = sorted(set(RECORD_ASIDE.findall(prose)))
     result["record_asides"] = asides
