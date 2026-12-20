@@ -272,8 +272,13 @@ def verify(report_dir, root):
         if len(rows) > MAX_ROWS:
             problems.append(f"table '{caption}' has {len(rows)} rows; limit is {MAX_ROWS}")
         if longest > MAX_CELL_CHARS:
+            # Name the cell and the number of characters to lose. A run shaved
+            # one character off a 63-character cell and stopped there.
+            worst = max((str(cell) for row in rows for cell in row), key=len, default="")
             problems.append(f"table '{caption}' has a {longest}-character cell; "
-                            f"limit is {MAX_CELL_CHARS}, move that column below the table")
+                            f"cut {longest - MAX_CELL_CHARS} characters from "
+                            f"'{worst}' to reach {MAX_CELL_CHARS}, or move that "
+                            f"column below the table")
     result["table_shapes"] = shape
 
     # A run gave the property predictor the docking program's elapsed time, a
@@ -457,11 +462,14 @@ def main():
     print(json.dumps(result, ensure_ascii=False, indent=2))
     # One run read nine of these and stopped anyway with five problems open.
     # The JSON alone was not enough to say the work was unfinished.
+    # To stderr: stdout stays a single JSON document that a caller can parse.
     if problems:
-        print(f"\n보고서가 아직 완성되지 않았다. 남은 문제 {len(problems)}건:")
+        print(f"\n보고서가 아직 완성되지 않았다. 남은 문제 {len(problems)}건:",
+              file=sys.stderr)
         for problem in problems:
-            print(f"  - {problem}")
-        print("위 문제를 고치고 다시 렌더링한 뒤 이 명령을 다시 실행한다.")
+            print(f"  - {problem}", file=sys.stderr)
+        print("위 문제를 고치고 다시 렌더링한 뒤 이 명령을 다시 실행한다.",
+              file=sys.stderr)
     sys.exit(0 if not problems else 1)
 
 
