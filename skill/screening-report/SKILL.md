@@ -23,8 +23,10 @@ python scripts/verify_report_output.py --report-dir report --render
 
 - 되묻지 않는다. 타겟·근거·그림은 모두 저장소에 고정되어 있다. 출력 형식·분량·상세 수준·방향을 묻거나 선택지를 제시하고 답을 기다리지 않는다. 바로 작성한다.
 - 결과물은 `report/solar_report.json` 하나다. 이 JSON을 만든 뒤 `scripts/render_report.py`로 렌더링한다. DOCX나 PDF를 직접 만들지 않고, 문서 생성 스킬이나 변환 스크립트를 쓰지 않으며, 그런 코드를 새로 작성하지도 않는다.
-- matplotlib을 비롯한 도판 생성 코드를 실행하지 않는다. 그림은 `experiment/figures/`에 이미 있는 PNG를 경로로 가리키기만 한다.
+- matplotlib을 비롯한 도판 생성 코드를 실행하지 않는다. 그림은 이미 있는 PNG를 `index.json`에 적힌 경로로 가리키기만 한다.
 - 웹 검색을 하지 않는다. `README.md`만 읽고 작성하지 않는다. 숫자는 검산 결과와 `experiment/`의 기록에서만 가져온다.
+- **`experiment/` 아래의 어떤 파일도 고치거나 옮기거나 복사하지 않는다.** 거기 있는 것은 이미 계산해 기록한 근거다. `experiment/figures/index.json`도 고치지 않는다. 등록된 그림 일곱 장 중 `redock_overlay.png` 하나는 `experiment/docking/`에 있고 나머지 여섯은 `experiment/figures/`에 있다. 이 그림을 쓸 때는 `index.json`에 적힌 경로를 **그대로** 쓴다. 파일을 찾지 못하면 복사해서 만들지 말고 경로를 다시 확인한다. 보고서를 근거에 맞추는 것이지 근거를 보고서에 맞추는 것이 아니다.
+- 저장소 루트에 보조 스크립트나 임시 파일을 남기지 않는다. 필요해서 만들었다면 끝나기 전에 지운다.
 - 읽기가 실패하면 넘어가지 않는다. 다시 시도하고, 끝내 못 읽으면 어떤 파일을 왜 못 읽었는지 보고서에 밝힌다. 읽지 못한 근거를 기억이나 추측으로 채우지 않는다.
 
 ### 근거 검산

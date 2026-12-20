@@ -169,6 +169,14 @@ def test_a_caption_quoting_a_writing_rule_is_caught():
     fails_with(payload, "repeats a writing rule")
 
 
+def test_a_figure_placed_twice_is_caught():
+    """Two runs passed with eight figures drawn from seven files."""
+    payload = good_report()
+    figures = payload["sections"][2]["figures"]
+    figures.append(dict(figures[0]))
+    fails_with(payload, "placed more than once")
+
+
 def test_a_bracketed_record_count_after_a_time_is_caught():
     """The skill forbids "(기록 1건)"; three runs wrote it anyway."""
     payload = good_report()

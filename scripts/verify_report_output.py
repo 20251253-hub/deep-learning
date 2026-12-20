@@ -110,6 +110,25 @@ PAGE_LIMIT = 20
 PAGE_TARGET = 8
 
 
+def evidence_touched(root):
+    """Files under experiment/ that differ from the commit, or None if unknown.
+
+    A run could not find redock_overlay.png under experiment/figures/, where the
+    other six live, so it copied the file there and repointed index.json at the
+    copy. The registry is the record of what was computed; the report is written
+    from it, not the other way round.
+    """
+    try:
+        done = subprocess.run(["git", "status", "--porcelain", "--", "experiment"],
+                              cwd=root, capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if done.returncode != 0:
+        return None
+    return sorted(line[3:].strip().strip('"') for line in done.stdout.splitlines()
+                  if line.strip())
+
+
 def elapsed_totals(root):
     """How long each docking log took, and over how many records."""
     totals = {}
@@ -240,6 +259,24 @@ def verify(report_dir, root):
     if unused:
         problems.append("registered figures left out of the report: "
                         + ", ".join(Path(p).name for p in unused))
+    touched = evidence_touched(root)
+    if touched is None:
+        result["evidence_note"] = "git was not available to check experiment/"
+    else:
+        result["evidence_touched"] = touched
+        if touched:
+            problems.append("experiment/ has been changed; the report is written "
+                            "from the recorded evidence, not the other way round: "
+                            + ", ".join(touched[:6]))
+
+    # Two runs passed every check with eight figures drawn from seven files:
+    # one was placed twice, costing a block of page for nothing.
+    twice = sorted({p for p in used if used.count(p) > 1})
+    result["figures_repeated"] = [Path(p).name for p in twice]
+    if twice:
+        problems.append("a figure is placed more than once: "
+                        + ", ".join(Path(p).name for p in twice))
+
     unknown = [p for p in used if p not in registered]
     result["figures_unregistered"] = unknown
     if unknown:

@@ -1,0 +1,18 @@
+batch,run,skill_state,seconds,checker_calls,pages,body_characters,figures,tables,verdict,first_problem
+1,rate1,completion rule mid-skill,173.5,6,7,3229,7,3,PASS,
+1,rate2,completion rule mid-skill,213.9,9,9,5144,7,4,FAIL,six-column table
+1,rate3,completion rule mid-skill,315.9,5,8,3147,7,3,PASS,
+2,rate4,completion rule first; checker printed prose on stdout,415.7,22,8,4200,7,3,PASS,
+2,rate5,completion rule first; checker printed prose on stdout,266.9,4,9,5001,7,4,FAIL,English left in the report
+2,rate6,completion rule first; checker printed prose on stdout,274.6,8,7,3359,7,3,FAIL,63-character cell
+3,rate7,prose moved to stderr; over-long cell named,283.2,9,8,4188,7,3,PASS,
+3,rate8,prose moved to stderr; over-long cell named,565.5,8,9,3843,7,3,FAIL,55-character cell
+3,rate9,prose moved to stderr; over-long cell named,298.1,26,8,2951,7,3,PASS,
+4,rate10,length message gives characters to delete,649.4,7,10,4008,7,4,FAIL,51-character cell
+4,rate11,length message gives characters to delete,110.4,2,8,4316,5,4,FAIL,two registered figures left out
+4,rate12,length message gives characters to delete,957.8,21,8,3670,7,3,PASS,
+4,rate13,length message gives characters to delete,135.4,7,8,3195,7,3,PASS,
+5,rate14,render folded into the checker,150.8,9,8,3812,7,3,PASS,
+5,rate15,render folded into the checker,148.3,6,8,3537,7,3,PASS,
+5,rate16,render folded into the checker,137.9,3,8,3394,7,3,PASS,
+5,rate17,render folded into the checker,260.7,5,8,3306,7,3,PASS,
