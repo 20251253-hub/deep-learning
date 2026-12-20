@@ -146,6 +146,55 @@ def scaffold_coverage():
                 f"확장 후 {cumulative[-1]:,}개가 되었다. 제외된 구조는 골격 수에 추가하지 않았다.",sources)
 
 
+def reinvent():
+    """What the generative model reached that the fixed sample never held."""
+    sources = ["reinvent/scored.csv", "reinvent/summary.json",
+               "selection/finalists.csv"]
+    scored = read(sources[0])
+    facts = json.loads((EXPT / sources[1]).read_text(encoding="utf-8"))
+    finalists = read(sources[2])
+    assert len(scored) == facts["valid_and_new"]
+    assert int(scored.novel_scaffold.sum()) == facts["novel_scaffold_compounds"]
+
+    fig, (left, right) = plt.subplots(1, 2, figsize=(6.9, 2.9), layout="constrained")
+
+    novel = scored[scored.novel_scaffold]
+    known = scored[~scored.novel_scaffold]
+    bins = np.linspace(scored.pred_pIC50.min(), scored.pred_pIC50.max(), 26)
+    left.hist([known.pred_pIC50, novel.pred_pIC50], bins=bins, stacked=True,
+              color=[LIGHT, TEAL], label=["Scaffold already sampled", "New scaffold"])
+    for value in finalists.rf_pIC50:
+        left.axvline(value, color=ORANGE, lw=1.4, ls="--")
+    left.annotate("Screen finalists", (float(finalists.rf_pIC50.max()), 0),
+                  xytext=(4, 46), textcoords="offset points", color=ORANGE, fontsize=8)
+    left.set(xlabel="Predicted pIC$_{50}$", ylabel="Generated molecules",
+             title="Predicted activity")
+    left.legend(frameon=False, fontsize=8, loc="upper left")
+    left.grid(axis="y", alpha=.16)
+    axes_style(left)
+
+    right.scatter(known.tanimoto_to_input, known.pred_pIC50, s=7, color=LIGHT,
+                  edgecolors="none", label="Scaffold already sampled")
+    right.scatter(novel.tanimoto_to_input, novel.pred_pIC50, s=7, color=TEAL,
+                  edgecolors="none", label="New scaffold")
+    right.scatter(np.ones(len(finalists)), finalists.rf_pIC50, s=34, color=ORANGE,
+                  marker="D", edgecolors="white", linewidths=.8, zorder=3,
+                  label="Screen finalists")
+    right.set(xlabel="Tanimoto similarity to the seed structure",
+              ylabel="Predicted pIC$_{50}$",
+              title="Distance from the seeds")
+    right.legend(frameon=False, fontsize=8, loc="lower left",
+                 handletextpad=.3, borderpad=.1)
+    right.grid(alpha=.16)
+    axes_style(right)
+
+    return save(fig, "reinvent_space.png",
+                f"REINVENT4 Mol2Mol이 최종 후보 3개에서 생성한 분자 {facts['valid_and_new']:,}개의 "
+                f"예측 활성과 씨앗 구조와의 유사도. 녹색은 기본 표본에 없던 골격 "
+                f"{facts['novel_scaffold_compounds']:,}개다. 주황 표시는 선별이 고른 후보 3개의 "
+                f"예측값이다. 모두 예측값이며 측정된 적이 없다.", sources)
+
+
 def structures():
     sources = ["selection/finalists.csv", "properties/predictions.csv"]
     candidates = read(sources[0])[["id", "smiles"]]
@@ -230,6 +279,7 @@ def main():
     if (EXPT / "selection/counts.csv").exists(): rendered.append(funnel())
     if (EXPT / "selection/finalists.csv").exists():
         rendered.extend([structures(), docking_scatter()])
+    if (EXPT / "reinvent/summary.json").exists(): rendered.append(reinvent())
     rendered = [r for r in rendered if r]
     (OUT / "index.json").write_text(json.dumps(rendered, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print([r["file"] for r in rendered])

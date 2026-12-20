@@ -1,0 +1,50 @@
+{
+  "sampled": 763,
+  "status_counts": {
+    "included": 760,
+    "same as a finalist": 3
+  },
+  "valid_and_new": 760,
+  "unique_scaffolds": 378,
+  "novel_scaffolds": 375,
+  "novel_scaffold_compounds": 518,
+  "ro5_pass": 759,
+  "property_pass": 364,
+  "property_pass_and_novel_scaffold": 281,
+  "herg_flag": 436,
+  "low_absorption_flag": 2,
+  "median_tanimoto_to_seed": 0.7018398268398268,
+  "median_train_similarity": 0.24358974358974358,
+  "low_similarity_flag": 729,
+  "pred_pIC50_median": 7.595595873996531,
+  "pred_pIC50_max": 8.208903034420327,
+  "finalist_pred_pIC50": {
+    "CHEMBL4909099": 7.701018616553442,
+    "CHEMBL1326069": 7.660686843922256,
+    "CHEMBL3471843": 7.639003093158591
+  },
+  "solubility_model": {
+    "source": "W13 predict.py, Delaney ESOL",
+    "training_data_sha256": "8c06a76f0c6487d29ab0f903e6a7a7139f189ab3c1178f159c8be8964602f189",
+    "train_n": 1025,
+    "test_n": 103,
+    "test_mae_log10_mol_l": 0.7004056301369119,
+    "split_seed": 13,
+    "scaffold_overlap": 0,
+    "features": [
+      "MW",
+      "cLogP",
+      "HBD",
+      "HBA",
+      "TPSA",
+      "rotatable_bonds"
+    ],
+    "hidden_sizes": [
+      32,
+      16
+    ],
+    "n_iter": 456
+  },
+  "admet_device": "cpu",
+  "activity_model_card_sha256": "c6c32c8a295e47cb53afbaca3c51f460ae4cbfa782369516a436218d2692d4eb"
+}

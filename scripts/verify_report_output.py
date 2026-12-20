@@ -20,6 +20,7 @@ REQUIRED_TOPICS = {
     "model_choice": ("모델", "선정", "Random forest", "D-MPNN", "GNINA"),
     "final_structure": ("구조", "후보", "골격", "CHEMBL"),
     "search_expansion": ("확장", "탐색", "추가", "표본"),
+    "generative_model": ("REINVENT", "생성 모델", "Mol2Mol"),
 }
 
 # Facts the evidence holds and the marking scheme asks for, each of which a run
@@ -34,6 +35,11 @@ REQUIRED_EVIDENCE = {
     "확장 골격": ("3,260", "498"),
     "자원 제약": ("GPU", "CPU", "코어"),
     "쓰지 않은 모델": ("쓰지 않", "자원"),
+    # The brief's fifth item. A generative model takes the selected structures
+    # and makes varied ones from them; a run that only mentions the name has
+    # not reported the sampling or what came out of it.
+    "생성 모델": ("REINVENT", "Mol2Mol", "760"),
+    "생성 구조의 신규성": ("375", "281"),
 }
 
 # A cell left as a dash in the column the marking scheme is about. Seven rows
@@ -52,6 +58,7 @@ REQUIRED_MODELS = {
     "ADMET-AI": ("admet",),
     "GNINA": ("gnina",),
     "Vina": ("vina",),
+    "REINVENT4": ("reinvent",),
 }
 
 # Ordinary English words earlier drafts left sitting in Korean sentences and
@@ -89,6 +96,7 @@ activity validation finalist sha utf id w pic crystal cohort chemreps
 expansion explore iih cnnscore crossdock default exhaustiveness modes num
 rescore rank rigid oxygen water canonical property pass endpoint
 supplementary group gate homo sapiens clogp parent rho scoring
+reinvent multinomial temperature prior generated
 """.split())
 
 # No evidence file records who wrote any of these, and a report credited
@@ -213,7 +221,7 @@ LIBRARY_OWNERS = {"chemprop": ("d-mpnn", "dmpnn"),
 # The report needs a table for each thing it has to establish: the models and
 # what they cost, the finalists' predictions, their structures, the contacts
 # they make in the pocket, the ADMET sensitivity, and the expansion funnel.
-MIN_TABLES = 6
+MIN_TABLES = 7
 
 MAX_COLUMNS = 5
 MAX_ROWS = 12
@@ -513,7 +521,8 @@ def verify(report_dir, root):
         problems.append(f"the report has {len(all_tables)} table(s); it needs at "
                         f"least {MIN_TABLES} — the models and their cost, the "
                         f"finalists' predictions, their structures, the contacts "
-                        f"in the pocket, the ADMET scenarios, the expansion funnel")
+                        f"in the pocket, the ADMET scenarios, the expansion funnel, "
+                        f"what the generative model produced")
     shape = []
     for table in all_tables:
         headers = table.get("headers") or []

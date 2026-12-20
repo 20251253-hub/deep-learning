@@ -67,5 +67,15 @@
       "experiment/selection/finalists.csv": "8c77f515ba968bc741262d4e0d9ffecfc7128ba525624278875711a5f79f3265"
     },
     "figure_sha256": "a9efcb7551458fe00f488cac433505af6fe50ce597cbc37e692e963696d0cab2"
+  },
+  {
+    "file": "experiment/figures/reinvent_space.png",
+    "caption_ko": "REINVENT4 Mol2Mol이 최종 후보 3개에서 생성한 분자 760개의 예측 활성과 씨앗 구조와의 유사도. 녹색은 기본 표본에 없던 골격 518개다. 주황 표시는 선별이 고른 후보 3개의 예측값이다. 모두 예측값이며 측정된 적이 없다.",
+    "source_sha256": {
+      "experiment/reinvent/scored.csv": "ccf2bae6a6996c3e3cb982e6e3e1e393e6c00e5b2fde4541fc7457589001b192",
+      "experiment/reinvent/summary.json": "8146691d1854e7bb6d9e5345f91bff650dd5e9b1ec263d2413a611f4e4f812e8",
+      "experiment/selection/finalists.csv": "8c77f515ba968bc741262d4e0d9ffecfc7128ba525624278875711a5f79f3265"
+    },
+    "figure_sha256": "cf3b766960a3414532c749111b8c7774b6efd102ac59bd704f1479795ef919ce"
   }
 ]

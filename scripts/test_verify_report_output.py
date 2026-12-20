@@ -91,6 +91,16 @@ def good_report():
                          "headers": ["단계", "수"],
                          "rows": [["전처리 통과", "3,576"]],
                          "sources": ["experiment/expansion/summary.json"]}]},
+            {"heading": "생성 모델로 넓힌 화학 공간",
+             "paragraphs": ["REINVENT4의 Mol2Mol 생성 모델에 최종 후보 3개를 씨앗으로 넣었다. "
+                            "유효 구조에서 씨앗과 같은 것을 빼고 760개가 남았다. "
+                            "기본 표본에 없던 신규 골격은 375개이고, "
+                            "그중 물성까지 통과한 것은 281개다.",
+                            filler("생성 모델")],
+             "tables": [{"caption": "생성 구조 단계",
+                         "headers": ["단계", "수"],
+                         "rows": [["유효하고 새로운 구조", "760"]],
+                         "sources": ["experiment/reinvent/summary.json"]}]},
         ],
     }
 

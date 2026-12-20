@@ -1,0 +1,26 @@
+{
+  "generator": "REINVENT4 Mol2Mol sampling",
+  "version": "v4.9",
+  "prior": "mol2mol_similarity.prior",
+  "prior_sha256": "3bdf03adb4e77f21a1d344adcb8b2e18f06004cf9b9f276e412c5a7c4468ea31",
+  "config_sha256": "e04caded35d040bd63f563a869241fd64e9ae2c3cf0c8c194a56d509ffe2ebe7",
+  "seed_structures": [
+    {
+      "id": "CHEMBL4909099",
+      "smiles": "N[C@H]1CN(C(=O)Cc2ccc3cccnc3c2)CC12CCC2",
+      "scaffold": "O=C(Cc1ccc2cccnc2c1)N1CCC2(CCC2)C1"
+    },
+    {
+      "id": "CHEMBL1326069",
+      "smiles": "COc1cccc(Oc2ccc3nnc(C(F)(F)F)n3n2)c1",
+      "scaffold": "c1ccc(Oc2ccc3nncn3n2)cc1"
+    },
+    {
+      "id": "CHEMBL3471843",
+      "smiles": "CN(Cc1ccccn1)C1COC2(CCN(Cc3cccnc3)CC2)C1",
+      "scaffold": "c1ccc(CNC2COC3(CCN(Cc4cccnc4)CC3)C2)nc1"
+    }
+  ],
+  "device": "cpu",
+  "note": "Sampling ran in a separate environment because REINVENT4 pins torch 2.13 while the screening models use 2.15. Scoring here uses the project's own trained models without retraining them."
+}
