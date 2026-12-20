@@ -29,7 +29,7 @@ description: Solar Pro 4가 IIH 관련 사람 11β-HSD1 가상 스크리닝 실�
 - ADMET 확률은 사전 선정에서 위험 표시로 사용했다. `experiment/properties/admet_sensitivity.csv`가 보여 주는 별도 제외 시나리오는 민감도 분석으로 표시한다. 실제 통과 수와 가정한 통과 수를 각각 밝힌다.
 - 후보 간 pIC₅₀ 예측 차이를 시험 MAE와 함께 해석한다. logS가 판정선 근처인 후보, hERG 위험 표시, 미지정 입체중심, 훈련 세트 유사도 경계를 후보별로 연결한다. 경계값의 판정에는 원자료의 원래 정밀도를 사용한다. 시험 MAE를 개별 후보의 오차 한계로 사용하지 않는다.
 - 효소 IC₅₀ 예측·GNINA 자세 점수·결합 에너지 추정·ADMET 확률을 각자의 단위로 제시한다. 학습 화합물과의 낮은 유사도, 소수 도킹 표본, 임상 효능의 불확실성을 결과에 맞춰 해석한다.
-- 모델 선정 근거를 표 하나로 정리한다. 각 행은 모델 하나이고 열은 무엇을 계산했는지, 왜 골랐는지, 어떤 자원 제약 때문에 무엇을 포기했는지다. 활성 예측의 Random forest와 D-MPNN 비교는 `experiment/activity/metrics.csv`와 `model_card.json`의 검증 MAE·`train_seconds`·`device`를, 용해도와 ADMET은 `experiment/properties/endpoints.json`의 `software`·`admet_device`·`admet_inference_threads`를, 도킹은 `experiment/docking/gnina_protocol.json`과 `scores.csv`의 `elapsed_s`를 근거로 쓴다. 자원 제약은 측정된 값만 쓰고 곱하거나 더해 새 소요시간을 만들지 않는다. 쓰지 않기로 한 모델과 그 이유도 같은 표에 적는다. 생성 모델을 실행하지 않았다면 실행하지 않았다고 적는다.
+- 모델 선정 근거를 표 하나로 정리한다. 각 행은 모델 하나이고 열은 무엇을 계산했는지, 왜 골랐는지, 어떤 자원 제약 때문에 무엇을 포기했는지다. 이 표에는 실제로 쓴 모델을 **빠짐없이** 넣는다. 활성 예측의 Random forest와 D-MPNN과 중앙값 기준 모델, 용해도의 ESOL MLP, ADMET-AI 분류기, 도킹의 GNINA, 비교로만 쓴 Vina가 모두 각자의 행을 가진다. 쓴 모델의 다양성과 자원 판단이 배점 대상이므로 분량을 줄일 때도 이 표의 행은 지우지 않는다. 줄일 것은 본문 문단이다. 활성 예측의 Random forest와 D-MPNN 비교는 `experiment/activity/metrics.csv`와 `model_card.json`의 검증 MAE·`train_seconds`·`device`를, 용해도와 ADMET은 `experiment/properties/endpoints.json`의 `software`·`admet_device`·`admet_inference_threads`를, 도킹은 `experiment/docking/gnina_protocol.json`과 `scores.csv`의 `elapsed_s`를 근거로 쓴다. 자원 제약은 측정된 값만 쓰고 곱하거나 더해 새 소요시간을 만들지 않는다. 쓰지 않기로 한 모델과 그 이유도 같은 표에 적는다. 생성 모델을 실행하지 않았다면 실행하지 않았다고 적는다.
 - `report/solar_report.json`에 제목(title), 요약(summary), 절 배열(sections)을 저장한다. 절마다 heading과 paragraphs를 넣고 필요하면 figures나 tables를 넣는다. 그림은 path, caption, sources를, 표는 caption, headers, rows, sources를 쓴다. 표는 5열 이하, 12행 이하로 하고 한 칸은 짧은 한 문장, 45자 이하로 쓴다. sources에는 원자료의 저장소 상대경로나 논문 HTTPS 주소를 넣는다. `python scripts/render_report.py --root . --input report/solar_report.json --output report/final.docx`로 렌더링한다. 문장과 캡션은 JSON에서 그대로 옮긴다.
 
 ### 자체 검토
@@ -37,7 +37,7 @@ description: Solar Pro 4가 IIH 관련 사람 11β-HSD1 가상 스크리닝 실�
 초안을 끝까지 쓴 뒤 처음부터 다시 읽고 아래를 고친 다음에만 `report/solar_report.json`을 저장한다. 검토했다는 사실이나 고친 내역은 보고서에 쓰지 않는다.
 
 1. 분량. 문단 글자수를 모두 합쳐 세어 3,000자를 넘으면 그만큼 지운다. 목표는 8쪽 이내이고, 글이 길면 그림이나 표가 아니라 글을 줄인다. 그림이나 표가 이미 담은 값을 본문에서 되풀이한 문장, 앞 절에서 한 말을 다시 한 문장을 먼저 지운다.
-2. 한국어. 남은 영어 단어를 옮긴다. 조사가 빠진 문장, 같은 말을 되풀이하는 문장, 영어 직역 어순을 고친다.
+2. 한국어. 남은 영어 단어를 옮긴다. 표의 열 이름과 칸 값도 함께 본다. `flagged`는 위험 표시, `pass`는 통과로 쓰는 식이다. 모델 이름·지표 약어·ChEMBL ID는 그대로 둔다. 조사가 빠진 문장, 같은 말을 되풀이하는 문장, 영어 직역 어순을 고친다.
 3. 표. 본문 폭은 6.55인치뿐이라 열이 많으면 칸마다 글자가 세로로 접혀 쪽수가 불어난다. 한 표는 **5열 이하**로 하고 한 칸은 **짧은 한 문장, 45자 이하**로 쓴다. 두 문장이 들어갔거나 45자를 넘는 칸은 그 열을 통째로 빼서 표 아래 한 문장으로 옮긴다. 비교 항목이 많으면 열을 늘리지 말고 표를 쪼개거나 중요한 항목만 남긴다. 한 표는 **12행 이하**로 하고, 넘으면 후보별로 나누거나 핵심 행만 남긴다. "아래 표는"으로 시작하는 예고 문장을 지운다.
 4. 숫자와 출처. 모든 수치·모델명·버전을 검산 결과와 `experiment/`의 원자료에서 다시 확인한다. 거기서 찾지 못한 값은 지운다. 단계별 통과 수를 더하거나 곱해 새 값을 만들지 않는다.
 5. 누락. 질병·단백질 선정, 모델 선정, 최종 후보 구조, 탐색 범위 확장 네 가지가 모두 있는지 확인한다.

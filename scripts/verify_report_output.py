@@ -23,6 +23,21 @@ REQUIRED_TOPICS = {
 QUESTION_MARKERS = ("어떤 방향", "무엇을 원하", "알려주세요", "선택해", "어느 쪽",
                     "which format", "would you like", "please specify", "할까요")
 
+# Model variety carries its own marks, so a shortened report must not quietly
+# drop a model that was actually run.
+REQUIRED_MODELS = {
+    "Random forest": ("random forest", "rf"),
+    "D-MPNN": ("d-mpnn", "dmpnn"),
+    "ESOL MLP": ("esol",),
+    "ADMET-AI": ("admet",),
+    "GNINA": ("gnina",),
+    "Vina": ("vina",),
+}
+
+# English that earlier drafts left in Korean tables.
+ENGLISH_LEFTOVERS = ("flagged", "passed", "failed", "remaining", "threshold",
+                     "status", "scenario", "count")
+
 MAX_COLUMNS = 5
 MAX_ROWS = 12
 MAX_CELL_CHARS = 45
@@ -128,6 +143,18 @@ def verify(report_dir, root):
             problems.append(f"table '{caption}' has a {longest}-character cell; "
                             f"limit is {MAX_CELL_CHARS}, move that column below the table")
     result["table_shapes"] = shape
+
+    lowered = text.lower()
+    absent = [name for name, aliases in REQUIRED_MODELS.items()
+              if not any(alias in lowered for alias in aliases)]
+    result["models_absent"] = absent
+    if absent:
+        problems.append(f"models that were run are missing from the report: {', '.join(absent)}")
+
+    cells = " ".join(str(cell) for table in all_tables
+                     for row in [table.get("headers") or [], *(table.get("rows") or [])]
+                     for cell in row).lower()
+    result["english_in_tables"] = [word for word in ENGLISH_LEFTOVERS if word in cells]
 
     docx = report_dir / "final.docx"
     result["docx_present"] = docx.exists()
