@@ -366,6 +366,23 @@ def test_the_kept_count_called_the_count_before_is_caught():
     fails_with(payload, "760 is called the count before")
 
 
+def test_gnina_credited_with_making_structures_is_caught():
+    """num_modes 5 is five poses of one ligand. A run wrote that GNINA
+    generated five structures, which is REINVENT's job, not GNINA's."""
+    payload = good_report()
+    payload["sections"][1]["paragraphs"][0] += " GNINA는 4코어로 5개 구조를 생성했다."
+    fails_with(payload, "GNINA is said to have generated structures")
+
+
+def test_the_generation_table_without_the_kept_count_is_caught():
+    """A run's generation table went from 763 straight to the scaffold counts,
+    leaving out the 760 its prose and figure caption both rest on."""
+    payload = good_report()
+    generative = next(s for s in payload["sections"] if "생성" in s["heading"])
+    generative["tables"][0]["rows"] = [["출력", "763"]]
+    fails_with(payload, "no row for the 760 structures")
+
+
 def test_a_number_spelled_out_in_words_is_caught():
     """A run wrote 3,584 as 삼천오백팔십사, in a table cell as well as the
     prose, where every other number in the report is in digits."""

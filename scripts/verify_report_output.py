@@ -787,6 +787,31 @@ def verify(report_dir, root):
                             "were removed; it is the count after them")
             break
 
+    # num_modes is 5: GNINA returns five poses of one ligand. A run wrote that
+    # it "generated five structures", which is what REINVENT did, not GNINA.
+    # The skill said so and the run kept the sentence: a rule the checker does
+    # not enforce is a rule the writer only has to read.
+    for sentence in re.split(r"(?<=다[.])\s*", text):
+        if "GNINA" in sentence and re.search(r"\d+\s*개\s*구조를\s*(?:생성|만들)", sentence):
+            problems.append("GNINA is said to have generated structures; "
+                            "num_modes 5 is five poses of one ligand, and the "
+                            "only model that made structures is REINVENT")
+            break
+
+    # The table of generation counts dropped the row everything else rests on.
+    # The prose and the figure caption both cite 760; a reader who looks only
+    # at the table sees 763 and then scaffold counts, with no step between.
+    for table in all_tables:
+        caption = str(table.get("caption") or "")
+        if "REINVENT" not in caption and "생성" not in caption:
+            continue
+        cells = [str(cell) for row in (table.get("rows") or []) for cell in row]
+        if not any("760" in cell for cell in cells):
+            problems.append("the table of generation counts has no row for the "
+                            "760 structures that were kept, though the text and "
+                            "the figure caption both rest on that number")
+        break
+
     # NN1 appears twice in the contacts: the crystal pose and the redocked one.
     # A run put the redocked distances in rows labelled as the crystal.
     docked = redocked_nn1_distances(root)
