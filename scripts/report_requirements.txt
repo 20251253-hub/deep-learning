@@ -1,1 +1,4 @@
+# Optional. render_report.py reads PNG and JPEG dimensions from their headers
+# and needs nothing beyond the standard library. Installing Pillow only adds a
+# decode check on each figure.
 Pillow==13.0.0
